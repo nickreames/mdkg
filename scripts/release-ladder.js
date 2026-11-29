@@ -326,7 +326,7 @@ function validateCiTopology(manifest, grouped) {
     fullUnique.length !== canonicalIds.length ||
     JSON.stringify(fullUnique) !== JSON.stringify(canonicalIds)
   ) {
-    throw new Error("full CI shards must partition all 46 canonical smokes exactly once");
+    throw new Error("full CI shards must partition all 39 canonical smokes exactly once");
   }
   const siteIds = canonicalIds.filter((id) => grouped.get(id).prerequisites.includes("site_profile_cache"));
   const siteShard = topology.full.shards.find((shard) => siteIds.every((id) => shard.canonical.includes(id)));
@@ -342,8 +342,8 @@ function validateManifest(manifest, packageJson) {
   if (manifest.schema_version !== 1 || !Array.isArray(manifest.aliases)) {
     throw new Error("unsupported smoke manifest");
   }
-  if (manifest.aliases.length !== manifest.alias_count || manifest.alias_count !== 47) {
-    throw new Error(`smoke manifest must contain 47 aliases, got ${manifest.aliases.length}`);
+  if (manifest.aliases.length !== manifest.alias_count || manifest.alias_count !== 40) {
+    throw new Error(`smoke manifest must contain 40 aliases, got ${manifest.aliases.length}`);
   }
   const packageAliases = Object.keys(packageJson.scripts || {}).filter((name) => name.startsWith("smoke:")).sort();
   const manifestAliases = manifest.aliases.map((entry) => entry.alias).sort();
@@ -379,17 +379,17 @@ function validateManifest(manifest, packageJson) {
       throw new Error(`${entry.alias} package command does not match its manifest entrypoint`);
     }
   }
-  if (canonical.size !== manifest.canonical_execution_count || canonical.size !== 46) {
-    throw new Error(`smoke manifest must contain 46 canonical executions, got ${canonical.size}`);
+  if (canonical.size !== manifest.canonical_execution_count || canonical.size !== 39) {
+    throw new Error(`smoke manifest must contain 39 canonical executions, got ${canonical.size}`);
   }
   const profiles = manifest.release_profiles;
   const siteCount = [...canonicalEntryMap(manifest).values()].filter((entry) => entry.prerequisites.includes("site_profile_cache")).length;
   if (profiles?.decision_ref !== "root:dec-100" || profiles.package?.canonical_execution_count !== 37 ||
       profiles.package?.excluded_prerequisite !== "site_profile_cache" ||
       JSON.stringify(profiles.package?.dependency_domains) !== JSON.stringify(["root"]) ||
-      profiles.repository?.canonical_execution_count !== 46 ||
-      JSON.stringify(profiles.repository?.dependency_domains) !== JSON.stringify(["root", "docs", "mdkg-dev"]) || siteCount !== 9) {
-    throw new Error("release profiles must preserve the Dec100 package37 / repository46 split and nine website smokes");
+      profiles.repository?.canonical_execution_count !== 39 ||
+      JSON.stringify(profiles.repository?.dependency_domains) !== JSON.stringify(["root", "docs", "mdkg-dev"]) || siteCount !== 2) {
+    throw new Error("release profiles must preserve the Dec100 package37 / repository39 split and two website smokes");
   }
   validateCiTopology(manifest, canonicalEntryMap(manifest));
 }
@@ -803,7 +803,7 @@ function runner(mode, receiptDir, deadline, trackedBefore = captureTrackedBounda
     ok: true,
     mode,
     scope,
-    deferred: scope === "package" ? { website_canonical_count: 9, hosted_ci: "unverified", owners: ["root:epic-258", "root:epic-257"] } : undefined,
+    deferred: scope === "package" ? { website_canonical_count: 2, hosted_ci: "unverified", owners: ["root:epic-258", "root:epic-257"] } : undefined,
     shard: shardId,
     offline: true,
     registry: env.NPM_CONFIG_REGISTRY,

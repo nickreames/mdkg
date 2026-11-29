@@ -9,6 +9,61 @@
       "source": "/docs/",
       "destination": "https://docs.mdkg.dev/",
       "permanent": true
+    },
+    {
+      "source": "/quickstart",
+      "destination": "https://docs.mdkg.dev/start-here/quickstart/",
+      "permanent": true
+    },
+    {
+      "source": "/quickstart/",
+      "destination": "https://docs.mdkg.dev/start-here/quickstart/",
+      "permanent": true
+    },
+    {
+      "source": "/trust",
+      "destination": "https://docs.mdkg.dev/start-here/security/",
+      "permanent": true
+    },
+    {
+      "source": "/trust/",
+      "destination": "https://docs.mdkg.dev/start-here/security/",
+      "permanent": true
+    },
+    {
+      "source": "/alpha",
+      "destination": "https://docs.mdkg.dev/start-here/release-status/",
+      "permanent": true
+    },
+    {
+      "source": "/alpha/",
+      "destination": "https://docs.mdkg.dev/start-here/release-status/",
+      "permanent": true
+    },
+    {
+      "source": "/upgrade",
+      "destination": "https://docs.mdkg.dev/upgrade/from-0-6/",
+      "permanent": true
+    },
+    {
+      "source": "/upgrade/",
+      "destination": "https://docs.mdkg.dev/upgrade/from-0-6/",
+      "permanent": true
+    },
+    {
+      "source": "/demos",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/demos/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/demo/:path*",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }

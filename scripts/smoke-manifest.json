@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "alias_count": 47,
-  "canonical_execution_count": 46,
+  "alias_count": 40,
+  "canonical_execution_count": 39,
   "release_profiles": {
     "decision_ref": "root:dec-100",
     "package": {"canonical_execution_count": 37, "excluded_prerequisite": "site_profile_cache", "dependency_domains": ["root"]},
-    "repository": {"canonical_execution_count": 46, "dependency_domains": ["root", "docs", "mdkg-dev"]}
+    "repository": {"canonical_execution_count": 39, "dependency_domains": ["root", "docs", "mdkg-dev"]}
   },
   "full_ladder_timeout_seconds": 3600,
   "profiles": {
@@ -45,8 +45,8 @@
         "smoke:sqlite",
         "smoke:bundle",
         "smoke:subgraph",
+        "smoke:mdkg-dev",
         "smoke:mdkg-dev-docs",
-        "smoke:mdkg-dev-seo",
         "smoke:goal"
       ]
     },
@@ -130,14 +130,7 @@
             "smoke:branch-conflicts",
             "smoke:id-repair",
             "smoke:mdkg-dev",
-            "smoke:mdkg-dev-docs",
-            "smoke:mdkg-dev-seo",
-            "smoke:mdkg-dev-polish-pass2",
-            "smoke:mdkg-dev-polish-pass3",
-            "smoke:mdkg-dev-polish-pass4",
-            "smoke:mdkg-dev-polish-pass5",
-            "smoke:mdkg-dev-a11y",
-            "smoke:mdkg-dev-perf"
+            "smoke:mdkg-dev-docs"
           ]
         }
       ]
@@ -172,15 +165,8 @@
     {"alias":"smoke:handoff","canonical":"smoke:handoff","entrypoint":"scripts/smoke-handoff.js","subsystem":"handoff","prerequisites":["dependency_preflight","immutable_package_artifact"],"environment_profiles":["none"],"timeout_seconds":300},
     {"alias":"smoke:warning-ux","canonical":"smoke:warning-ux","entrypoint":"scripts/smoke-warning-ux.js","subsystem":"warning_ux","prerequisites":["dependency_preflight","immutable_package_artifact"],"environment_profiles":["none"],"timeout_seconds":300},
     {"alias":"smoke:integration-ux","canonical":"smoke:integration-ux","entrypoint":"scripts/smoke-integration-ux.js","subsystem":"integration_ux","prerequisites":["dependency_preflight","immutable_package_artifact"],"environment_profiles":["none"],"timeout_seconds":300},
-    {"alias":"smoke:mdkg-dev","canonical":"smoke:mdkg-dev","entrypoint":"scripts/smoke-mdkg-dev.js","subsystem":"public_site","prerequisites":["dependency_preflight","site_profile_cache"],"environment_profiles":["mdkg-dev:default","mdkg-dev:preview","mdkg-dev:release_preview"],"timeout_seconds":600},
-    {"alias":"smoke:mdkg-dev-docs","canonical":"smoke:mdkg-dev-docs","entrypoint":"scripts/smoke-mdkg-dev-docs.js","subsystem":"docs_site","prerequisites":["dependency_preflight","site_profile_cache"],"environment_profiles":["docs:default","docs:preview","docs:release_preview"],"timeout_seconds":600},
-    {"alias":"smoke:mdkg-dev-seo","canonical":"smoke:mdkg-dev-seo","entrypoint":"scripts/smoke-mdkg-dev-seo.js","subsystem":"public_site_seo","prerequisites":["dependency_preflight","site_profile_cache"],"environment_profiles":["mdkg-dev:default","mdkg-dev:preview","mdkg-dev:production","mdkg-dev:noindex","mdkg-dev:release_preview"],"timeout_seconds":600},
-    {"alias":"smoke:mdkg-dev-polish-pass2","canonical":"smoke:mdkg-dev-polish-pass2","entrypoint":"scripts/smoke-mdkg-dev-polish-pass2.js","subsystem":"public_site_polish","prerequisites":["dependency_preflight","site_profile_cache"],"environment_profiles":["docs:default","docs:preview","docs:production","mdkg-dev:default","mdkg-dev:preview","mdkg-dev:production"],"timeout_seconds":600},
-    {"alias":"smoke:mdkg-dev-polish-pass3","canonical":"smoke:mdkg-dev-polish-pass3","entrypoint":"scripts/smoke-mdkg-dev-polish-pass3.js","subsystem":"public_site_polish","prerequisites":["dependency_preflight","site_profile_cache"],"environment_profiles":["docs:default","mdkg-dev:default"],"timeout_seconds":600},
-    {"alias":"smoke:mdkg-dev-polish-pass4","canonical":"smoke:mdkg-dev-polish-pass4","entrypoint":"scripts/smoke-mdkg-dev-polish-pass4.js","subsystem":"public_site_polish","prerequisites":["dependency_preflight","site_profile_cache"],"environment_profiles":["docs:default","mdkg-dev:default"],"timeout_seconds":600},
-    {"alias":"smoke:mdkg-dev-polish-pass5","canonical":"smoke:mdkg-dev-polish-pass5","entrypoint":"scripts/smoke-mdkg-dev-polish-pass5.js","subsystem":"public_site_polish","prerequisites":["dependency_preflight","site_profile_cache"],"environment_profiles":["docs:default","mdkg-dev:default"],"timeout_seconds":600},
-    {"alias":"smoke:mdkg-dev-a11y","canonical":"smoke:mdkg-dev-a11y","entrypoint":"scripts/smoke-mdkg-dev-a11y.js","subsystem":"public_site_accessibility","prerequisites":["dependency_preflight","site_profile_cache"],"environment_profiles":["docs:default","docs:release_preview","mdkg-dev:default","mdkg-dev:release_preview"],"timeout_seconds":600},
-    {"alias":"smoke:mdkg-dev-perf","canonical":"smoke:mdkg-dev-perf","entrypoint":"scripts/smoke-mdkg-dev-perf.js","subsystem":"public_site_performance","prerequisites":["dependency_preflight","site_profile_cache"],"environment_profiles":["docs:default","mdkg-dev:default"],"timeout_seconds":600},
+    {"alias":"smoke:mdkg-dev","canonical":"smoke:mdkg-dev","entrypoint":"scripts/smoke-mdkg-dev.js","subsystem":"public_site","prerequisites":["dependency_preflight","site_profile_cache"],"environment_profiles":["mdkg-dev:default","mdkg-dev:preview","mdkg-dev:production","mdkg-dev:noindex","mdkg-dev:release_preview"],"timeout_seconds":600},
+    {"alias":"smoke:mdkg-dev-docs","canonical":"smoke:mdkg-dev-docs","entrypoint":"scripts/smoke-mdkg-dev-docs.js","subsystem":"docs_site","prerequisites":["dependency_preflight","site_profile_cache"],"environment_profiles":["docs:default","docs:preview","docs:production","docs:release_preview"],"timeout_seconds":600},
     {"alias":"smoke:demo-graph","canonical":"smoke:demo-graph","entrypoint":"scripts/smoke-demo-graph.js","subsystem":"demo_graph","prerequisites":["dependency_preflight","built_cli"],"environment_profiles":["none"],"timeout_seconds":300},
     {"alias":"smoke:bundle","canonical":"smoke:bundle","entrypoint":"scripts/smoke-bundle.js","subsystem":"bundle","prerequisites":["dependency_preflight","immutable_package_artifact"],"environment_profiles":["none"],"timeout_seconds":300},
     {"alias":"smoke:graph-clone","canonical":"smoke:graph-clone","entrypoint":"scripts/smoke-graph-clone.js","subsystem":"graph_clone","prerequisites":["dependency_preflight","immutable_package_artifact"],"environment_profiles":["none"],"timeout_seconds":300},

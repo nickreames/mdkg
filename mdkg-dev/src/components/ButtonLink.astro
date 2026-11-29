@@ -1,70 +1,74 @@
 ---
-type Variant = "primary" | "secondary" | "ghost";
-const { href, variant = "primary" } = Astro.props as { href: string; variant?: Variant };
-const isExternal = /^https?:\/\//.test(href);
+// The one solid button. Links open in the same tab.
+const { href } = Astro.props as { href: string };
 ---
 
-<a
-  class={`button ${variant}`}
-  href={href}
-  target={isExternal ? "_blank" : undefined}
-  rel={isExternal ? "noopener noreferrer" : undefined}
->
-  <slot />
-</a>
+<a class="button" href={href}><slot /></a>
 
 <style>
+  /* The ocean fill sits on its own layer, a pixel larger than the button
+     and clipped to its corners: painted straight onto the rounded box, the
+     gradient leaves a pale seam at the edge. On hover the fill slides toward
+     its teal end. */
   .button {
-    display: inline-flex;
-    min-height: 42px;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border-radius: var(--radius);
-    padding: 10px 16px;
-    border: 1px solid var(--border);
-    font-weight: 700;
-    text-decoration: none;
-    text-align: center;
-    white-space: normal;
-  }
-
-  .primary {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    color: white;
-    border-color: transparent;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    color: var(--on-ocean);
     background: transparent;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
   }
 
-  .primary::before {
+  .button::before {
     position: absolute;
     inset: -1px;
     z-index: -1;
     border-radius: inherit;
-    background: var(--cta-ocean-gradient);
+    background: var(--ocean-fill);
+    background-size: 150% 100%;
+    background-position: 0 50%;
     content: "";
     pointer-events: none;
-  }
-
-  .secondary {
-    color: var(--zinc-950);
-    background: var(--white);
-  }
-
-  .ghost {
-    color: var(--zinc-700);
-    background: transparent;
+    transition: background-position 0.3s ease;
   }
 
   .button:hover {
-    transform: translateY(-1px);
+    color: var(--on-ocean);
+  }
+
+  .button:hover::before {
+    background-position: 100% 50%;
+  }
+
+  .button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .button:hover {
-      transform: none;
+    .button::before {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .button {
+      border-color: ButtonText;
+      color: ButtonText;
+      background: ButtonFace;
+    }
+
+    .button::before {
+      display: none;
     }
   }
 </style>

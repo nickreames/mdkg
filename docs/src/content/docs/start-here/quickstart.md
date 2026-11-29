@@ -1,120 +1,61 @@
 ---
 title: Quickstart
-description: The first mdkg workflow for humans and AI agents.
+description: Start a graph in a Git repository, then create, claim and finish one task.
 ---
 
-The first path should be small, deterministic, and easy to review.
+You need mdkg [installed](/start-here/install/).
 
-## First-run setup
+In a Git repository on `main` with at least one commit and no `.mdkg/`
+yet (on another branch, first run `git config mdkg.mainRef <branch>`),
+start the graph once:
 
-Install mdkg first if needed:
-
-```bash
-npm install -g mdkg
-mdkg --version
+```sh
+mdkg init --work local
+git add -- .mdkg/
+git commit -m "Start the mdkg graph" -- .mdkg/
 ```
 
-Then initialize and validate the repo memory layer:
+Then make a task, claim it, do it and finish it. These lines are safe to
+run again: `--request-id` makes a rerun find the same task.
 
-```bash
-mdkg init
-mdkg index
-mdkg status
-mdkg validate
+```sh
+printf '# Overview\n\nRun git --version.\n' |
+  mdkg new task "Check the Git version" --status todo --body-file - --request-id check-git
+mdkg claim "Check the Git version"
+git --version
+mdkg done "Check the Git version"
+mdkg show "Check the Git version"
 ```
 
-Typical outputs:
+## What each step does
 
-- In the 0.6.0 candidate, `mdkg init` creates `.mdkg/` and compact root
-  `AGENTS.md` / `CLAUDE.md` sections routing to `.mdkg/AGENT_START.md`.
-- `mdkg index` rebuilds generated search and capability caches.
-- `mdkg status` summarizes git, graph, selected goal, cache, and DB health.
-- `mdkg validate` reports graph errors and warning categories.
+- **`mdkg init --work local`** starts the graph. In the working tree it
+  writes only inside `.mdkg/`: the config, a setup guide, one skill and a
+  `.gitattributes` that gives node files mdkg's merge driver. It also
+  registers that driver in the repository's Git config
+  (`merge.mdkg-node.driver`), and says so.
+  `--work local` keeps tasks on this machine, beside the store;
+  `--work shared` commits them with the graph instead
+  ([where work lives](/concepts/two-planes/#where-work-lives-local-or-shared)).
+- **`git add` and `git commit`** commit the graph, and nothing else.
+  `mdkg doctor` checks the setup at any point: the build, `PATH`, Git,
+  the config, the graph, the store, the skill mirrors, MCP, agents and
+  hooks. Commit before `mdkg config show` or `mdkg entry`, which read the
+  committed config.
+- **`mdkg new task`** creates a task, ready to work on (`todo`).
+  `--body-file -` gives it a body from standard input, and
+  `--request-id` makes a rerun find this task instead of making another.
+- **`mdkg claim`** takes a lease on the task, so no one else takes it. It
+  refuses a task whose body is still the template's placeholders.
+- **`git --version`** stands in for the work itself.
+- **`mdkg done`** records the task's final state and releases its lease.
+- **`mdkg show`** prints the task's record, which now shows it `done`.
 
-Use `mdkg init --graph-only` to omit agent setup. `mdkg init --agent` remains
-a compatibility spelling for compact setup. Published 0.5.2 used the older
-opt-in layout; compare `mdkg --version` with the instructions you are using.
-Project README, LICENSE, public discovery files and user-authored instructions
-outside mdkg-managed sections remain yours. Detailed generated guidance and
-canonical skills live under `.mdkg`, not in a universal root handbook.
+Commands take an id, a unique prefix of one, or words from the title
+([ids and handles](/concepts/ids-and-handles/)).
 
-You do not need an existing goal for this first proof. A new repo can validate successfully while `mdkg goal next` returns no node.
+## Next
 
-Expected receipt shape:
-
-```text
-mdkg status   -> status: ok
-mdkg validate -> ok: true
-```
-
-If you want a deterministic example before modeling your own repo, run the [demo graph first-success path](/advanced-alpha/demo-graphs/).
-
-## Plan -> Work -> Evidence
-
-After setup, inspect or create work. Replace `WORK_ID` and `GOAL_ID` with concrete ids from your repo:
-
-```bash
-mdkg search "goal"
-mdkg goal next
-mdkg goal next GOAL_ID
-mdkg show WORK_ID
-mdkg pack WORK_ID
-```
-
-Use `mdkg pack WORK_ID --pack-profile concise` for summary-first node bodies in
-a shorter transfer pack. `--profile concise` is an equivalent alias; neither
-option changes traversal depth or node/byte limits by itself.
-
-When a human or AI agent does work, record evidence before moving on:
-
-```bash
-mdkg task done TASK_ID --checkpoint "Done"
-mdkg validate
-```
-
-For a bounded transfer between sessions, agents, or humans:
-
-```bash
-mdkg handoff create WORK_ID
-```
-
-Required checks in a goal are not executed automatically. Treat them as the checklist a human or agent must run, then record the evidence in a checkpoint, task note, or handoff.
-
-## Git closeout
-
-When an agent run is ready to become a Git checkpoint, keep the closeout
-explicit:
-
-```bash
-mdkg validate
-mdkg git inspect --json
-git status --short
-git diff --check
-```
-
-Use native Git to review and commit an explicit set of authored files. Graph
-validation and a clean diff do not authorize a commit or remote push. mdkg does
-not stage, commit, fetch or push for you. Optional DB snapshots are a separate
-explicit operation, not an automatic closeout side effect.
-
-## First principle
-
-Use mdkg to make work state explicit. Let the repository, not a chat transcript, carry the durable plan, context, evidence, and closeout.
-
-## If no work exists yet
-
-If `mdkg goal next` returns no node in a fresh repo, that is not a failed setup. It usually means there is no active goal or executable work yet. Create a small task, then inspect and pack it:
-
-```bash
-mdkg new task "Fix quickstart copy" --json
-mdkg show task-1
-mdkg pack task-1
-```
-
-If your installed CLI produces a different id, use the id printed by the command receipt.
-
-Expected result:
-
-- `mdkg new task ... --json` prints the created task id.
-- `mdkg show <created-id>` returns that task.
-- `mdkg pack <created-id>` creates bounded context for a human or agent.
+- [Connect an agent](/agents/connect/): Claude Code, Codex or OpenCode.
+- [Concepts](/concepts/two-planes/): the two planes, claims and mail.
+- [Troubleshooting](/start-here/troubleshooting/), if a step didn't work.

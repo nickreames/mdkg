@@ -18,10 +18,11 @@ const PUBLIC_ROOTS = [
   "docs/guides/agent-workflow.md",
   "docs/start-here/install.md",
   "docs/start-here/safety-boundaries.md",
-  "docs/src/content/docs",
-  "mdkg-dev/src/pages",
-  "mdkg-dev/src/components",
 ];
+// docs.mdkg.dev (docs/src/content/docs) and mdkg.dev (mdkg-dev/src) document
+// the Rust mdkg CLI, not this package's option contract. They are checked by
+// docs/scripts/sync-mdkg-docs.mjs --check against the mdkg source and by
+// docs/scripts/check-mcp-tools.mjs against a built mdkg.
 
 const SHELL_FENCE_LANGS = new Set(["bash", "sh", "shell", "console", "zsh"]);
 const COMMAND_START = /^(mdkg|npm|node|git)\b/;

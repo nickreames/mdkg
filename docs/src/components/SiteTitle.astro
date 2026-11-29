@@ -1,0 +1,29 @@
+---
+// Starlight's site title, plus a link back to mdkg.dev on wider screens.
+import DefaultSiteTitle from "@astrojs/starlight/components/SiteTitle.astro";
+---
+
+<div class="site-title-group sl-flex">
+  <DefaultSiteTitle />
+  <a class="home-link sl-hidden md:sl-flex" href="https://mdkg.dev">mdkg.dev</a>
+</div>
+
+<style>
+  .site-title-group {
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .home-link {
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .home-link:hover {
+    color: var(--sl-color-white);
+  }
+</style>

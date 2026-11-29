@@ -1,9 +1,10 @@
 import { publicRelease } from "../data/publicRelease.mjs";
+import { DOCS_DRAFT } from "../data/draft.mjs";
 
 export const prerender = true;
 
 export function GET() {
-  const body = publicRelease.site_noindex
+  const body = DOCS_DRAFT || publicRelease.site_noindex
     ? `User-agent: *
 Disallow: /
 

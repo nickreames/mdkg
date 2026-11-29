@@ -1,0 +1,163 @@
+---
+// One shell command, wrapped with a hanging indent (never scrolled or
+// clipped), and a Copy button. The button starts hidden: the script below
+// shows it, so without JavaScript the command is just selectable text.
+import { segments } from "../lib/segments";
+
+const { command, label } = Astro.props as { command: string; label?: string };
+---
+
+<div class="command-line">
+  <pre><code><span class="prompt" aria-hidden="true">$ </span><span class="command">{segments(command, true).map((part) => (part.seg ? <span class="seg">{part.text}</span> : part.text))}</span></code></pre>
+  <button type="button" class="copy" data-copy={command} hidden aria-label={label ? `Copy the ${label} command` : "Copy the command"}>Copy</button>
+  <span class="copy-status visually-hidden" aria-live="polite"></span>
+</div>
+
+<script>
+  // Select the command first, so the reader sees what Copy takes and can
+  // copy it by keyboard if the clipboard is refused or never answers.
+  const copy = async (text: string): Promise<boolean> => {
+    try {
+      return await Promise.race([
+        navigator.clipboard.writeText(text).then(() => true),
+        new Promise<boolean>((resolve) => window.setTimeout(() => resolve(false), 1000))
+      ]);
+    } catch {
+      return false; // no clipboard API, or the write was refused
+    }
+  };
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
+    button.hidden = false;
+    const status = button.nextElementSibling as HTMLElement | null;
+    const code = button.parentElement?.querySelector("code .command");
+    let timer: number | undefined;
+    button.addEventListener("click", async () => {
+      const selection = window.getSelection();
+      if (code && selection) {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      const copied = await copy(button.dataset.copy ?? "");
+      button.textContent = copied ? "Copied" : "Selected";
+      button.dataset.state = copied ? "copied" : "selected";
+      if (status) status.textContent = copied ? "Copied to the clipboard" : "Command selected; copy it";
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        button.textContent = "Copy";
+        delete button.dataset.state;
+        if (status) status.textContent = "";
+      }, 2000);
+    });
+  }
+</script>
+
+<style>
+  .command-line {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 6px 6px 14px;
+    border: 1px solid var(--terminal-border);
+    border-radius: var(--radius);
+    background: var(--terminal-bg);
+  }
+
+  pre {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 11px 0;
+  }
+
+  code {
+    display: block;
+    padding-left: 2ch;
+    text-indent: -2ch;
+    color: var(--terminal-text);
+    font-size: 0.86rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .seg {
+    display: inline-block;
+    max-width: 100%;
+    text-indent: 0;
+  }
+
+  .prompt {
+    color: var(--terminal-output);
+    user-select: none;
+  }
+
+  .copy {
+    flex: 0 0 auto;
+    min-width: 64px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: var(--terminal-text);
+    background: transparent;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .copy[hidden] {
+    display: none;
+  }
+
+  .copy:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Copied or Selected: an ocean border, the terminal's ink. */
+  .copy[data-state] {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--terminal-bg), var(--terminal-bg)) padding-box,
+      var(--ocean-ink-terminal) border-box;
+  }
+
+  .copy:focus-visible {
+    outline: 3px solid #38bdf8;
+    outline-offset: 2px;
+  }
+
+  /* On a phone the command takes the full width and Copy sits under it. */
+  @media (max-width: 520px) {
+    .command-line {
+      flex-direction: column;
+      padding: 6px 6px 6px 14px;
+    }
+
+    pre {
+      align-self: stretch;
+      padding: 8px 8px 0 0;
+    }
+
+    .copy {
+      align-self: flex-end;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .command-line {
+      border-color: CanvasText;
+    }
+
+    .copy,
+    .copy[data-state] {
+      border-color: ButtonText;
+      color: ButtonText;
+      background: none;
+    }
+  }
+</style>

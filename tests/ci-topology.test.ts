@@ -92,8 +92,8 @@ test("accepted manifest topology has exact fast membership and five complete ful
       { id: "arm64", label: "ubuntu-24.04-arm" },
     ],
   });
-  assert.equal(sharded.length, 46);
-  assert.equal(new Set(sharded.map((entry) => entry.canonical)).size, 46);
+  assert.equal(sharded.length, 39);
+  assert.equal(new Set(sharded.map((entry) => entry.canonical)).size, 39);
   assert.deepEqual(
     sharded.map((entry) => entry.canonical).sort(),
     full.map((entry) => entry.canonical).sort(),
@@ -168,7 +168,7 @@ test("topology validation identifies runtime timeout membership partition and pr
         candidate.ci_topology.full.shards[1].canonical[0],
       );
     },
-    /partition all 46/,
+    /partition all 39/,
   );
   expectInvalid(
     (candidate) => {

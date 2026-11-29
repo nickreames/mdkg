@@ -64,12 +64,12 @@ function seeded(t) {
   return { f, inputs, options: { tarball, sha256, inputs: inputPath, inputsSha256: hash(fs.readFileSync(inputPath)) } };
 }
 
-test("package profile keeps37 executions while repository preserves46 and nine site profiles", () => {
+test("package profile keeps 37 executions while repository preserves 39, two site smokes and nine site profiles", () => {
   ladder.validateManifest(manifest, require("../package.json"));
   const pkg = ladder.canonicalEntries(manifest, "prepublish", undefined, "package");
   const all = ladder.canonicalEntries(manifest, "prepublish", undefined, "repository");
-  assert.equal(pkg.length, 37); assert.equal(all.length, 46);
-  assert.equal(all.filter(x => !pkg.some(y => y.canonical === x.canonical)).length, 9);
+  assert.equal(pkg.length, 37); assert.equal(all.length, 39);
+  assert.equal(all.filter(x => !pkg.some(y => y.canonical === x.canonical)).length, 2);
   assert.equal(manifest.profiles.docs.length + manifest.profiles["mdkg-dev"].length, 9);
   assert.equal(pkg.some(x => x.prerequisites.includes("site_profile_cache")), false);
   assert.equal(ladder.canonicalEntries(manifest, "ci").length, 13);

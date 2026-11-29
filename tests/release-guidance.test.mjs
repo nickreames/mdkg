@@ -10,15 +10,14 @@ const read = (path) => readFileSync(new URL(path, root), "utf8");
 const { COMMAND_OPTIONS } = require("../dist/commands/option_contract.js");
 const packageJson = JSON.parse(read("package.json"));
 
-test("active homepage advertises observational Git, not retired mutation wrappers or unqualified OS support", () => {
+test("active homepage advertises no retired Git mutation wrappers or unqualified OS support", () => {
   const home = read("mdkg-dev/src/pages/index.astro");
-  assert.match(home, /command="mdkg git inspect --json"/);
   assert.doesNotMatch(home, /command="mdkg git (?:clone|fetch|push|materialize|closeout|push-ready)\b/);
   assert.doesNotMatch(home, /operatingSystem:\s*["']macOS, Linux, Windows["']/);
 });
 
 test("both agent guides reject consumer validation profiles and distinguish receipt evidence", () => {
-  for (const path of ["docs/guides/agent-workflow.md", "docs/src/content/docs/guides/agent-workflow.md"]) {
+  for (const path of ["docs/guides/agent-workflow.md"]) {
     const text = read(path);
     assert.doesNotMatch(text, /mdkg (?:work )?validate --profile\b/, path);
     assert.match(text, /Consumer validation\s+profiles are not executed by mdkg/, path);
@@ -83,18 +82,17 @@ test("historical command exemption is explicit and confined to the changelog sec
 });
 
 test("public safety guidance calls the filesystem findings deferred and unresolved, not fixed", () => {
-  for (const path of ["README.md", "docs/start-here/safety-boundaries.md", "docs/src/content/docs/start-here/safety-boundaries.md", "mdkg-dev/src/pages/trust.astro"]) {
+  for (const path of ["README.md", "docs/start-here/safety-boundaries.md"]) {
     const text = read(path);
     assert.match(text, /deferred and unresolved/i, path);
     assert.match(text, /ACL/, path);
     assert.match(text, /ancestor-directory/, path);
     assert.match(text, /one writer per checkout/i, path);
   }
-  assert.doesNotMatch(read("mdkg-dev/src/pages/trust.astro"), /runtime SQLite files are rebuildable/);
 });
 
 test("both install guides show compact default init and a reviewed upgrade hash", () => {
-  for (const path of ["docs/start-here/install.md", "docs/src/content/docs/start-here/install.md"]) {
+  for (const path of ["docs/start-here/install.md"]) {
     const text = read(path);
     assert.ok(text.includes(packageJson.engines.node), path);
     assert.match(text, /mdkg init\n/, path);
@@ -105,17 +103,21 @@ test("both install guides show compact default init and a reviewed upgrade hash"
   }
 });
 
-test("published changelog chronology is retained with an explicit candidate boundary", () => {
-  const text = read("docs/src/content/docs/project/changelog.md");
-  assert.match(text, /0\.6\.0 candidate is unpublished/);
-  assert.match(text, /Historical version notes/);
+test("package changelog chronology keeps the historical 0.5.2 details", () => {
+  const text = read("docs/project/changelog.md");
   assert.match(text, /## 0\.5\.2 details/);
   assert.match(text, /mdkg git materialize --request/);
   assert.match(read("CHANGELOG.md"), /## 0\.5\.2 - 2026-07-15/);
 });
 
+test("public site pages do not call runtime SQLite files rebuildable", () => {
+  for (const path of ["docs/src/content/docs/start-here/security.md", "mdkg-dev/src/pages/index.astro"]) {
+    assert.doesNotMatch(read(path), /runtime SQLite files are rebuildable/, path);
+  }
+});
+
 test("recovery guidance retains exact evidence and explicit operator confirmation", () => {
-  for (const path of ["README.md", "CLI_COMMAND_MATRIX.md", "docs/advanced-alpha/graph-movement.md", "docs/src/content/docs/advanced-alpha/graph-movement.md"]) {
+  for (const path of ["README.md", "CLI_COMMAND_MATRIX.md", "docs/advanced-alpha/graph-movement.md"]) {
     const text = read(path);
     assert.match(text, /--confirm-quiescent/, path);
     assert.match(text, /--lock-evidence/, path);

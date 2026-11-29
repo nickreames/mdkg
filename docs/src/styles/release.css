@@ -1,7 +1,140 @@
+/* docs.mdkg.dev theme: the tokens mdkg.dev shares, mapped onto Starlight.
+   Starlight's :root is its dark theme; light overrides it.
+
+   Accents are mdkg.dev's ocean gradient (see its global.css for the
+   contrast reasoning): --ocean-ink for text and strokes, --ocean-fill under
+   --on-ocean for a label, and a solid sky focus ring. */
+
+:root {
+  --sl-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sl-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --sl-color-accent-low: #0c4a6e;
+  --sl-color-accent: #0ea5e9;
+  --sl-color-accent-high: #bae6fd;
+  --sl-color-white: #fafafa;
+  --sl-color-gray-1: #e4e4e7;
+  --sl-color-gray-2: #d4d4d8;
+  --sl-color-gray-3: #a1a1aa;
+  --sl-color-gray-4: #71717a;
+  --sl-color-gray-5: #3f3f46;
+  --sl-color-gray-6: #27272a;
+  --sl-color-black: #131316;
+  /* Link text: the shared accent (#7dd3fc), not accent-high. */
+  --sl-color-text-accent: #7dd3fc;
+
+  --ocean: linear-gradient(135deg, #1d4ed8, #0ea5e9, #14b8a6);
+  --ocean-ink: linear-gradient(90deg, #60a5fa, #38bdf8, #2dd4bf);
+  --ocean-fill: linear-gradient(135deg, #60a5fa, #0ea5e9, #14b8a6);
+  --on-ocean: #09090b;
+  --focus: #0ea5e9;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #e0f2fe;
+  --sl-color-accent: #0369a1;
+  --sl-color-accent-high: #0c4a6e;
+  --sl-color-white: #09090b;
+  --sl-color-gray-1: #18181b;
+  --sl-color-gray-2: #27272a;
+  --sl-color-gray-3: #3f3f46;
+  --sl-color-gray-4: #52525b;
+  --sl-color-gray-5: #a1a1aa;
+  --sl-color-gray-6: #e4e4e7;
+  --sl-color-gray-7: #f4f4f5;
+  --sl-color-black: #ffffff;
+  --sl-color-text-accent: #1d4ed8;
+
+  --ocean-ink: linear-gradient(90deg, #1d4ed8, #0369a1, #0f766e);
+  --ocean-fill: linear-gradient(135deg, #1d4ed8, #0369a1, #0f766e);
+  --on-ocean: #ffffff;
+  --focus: #0369a1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+/* Links in the page text underline with the ocean ink, drawn as a
+   background so it can be a gradient. */
+.sl-markdown-content a:not(:where(.not-content *)),
+.home-link {
+  text-decoration: none;
+  background-image: var(--ocean-ink);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+}
+
+.sl-markdown-content a:hover:not(:where(.not-content *)),
+.home-link:hover {
+  background-size: 100% 2px;
+}
+
+/* The current page in the sidebar: the ocean fill. */
+nav.sidebar a[aria-current="page"],
+nav.sidebar a[aria-current="page"]:hover,
+nav.sidebar a[aria-current="page"]:focus {
+  color: var(--on-ocean);
+  background-color: transparent;
+  background-image: var(--ocean-fill);
+}
+
+/* The current heading in "On this page": ocean-ink text, and the mobile
+   list's check mark. */
+starlight-toc a[aria-current="true"],
+mobile-starlight-toc a[aria-current="true"] span {
+  width: fit-content;
+  background-image: var(--ocean-ink);
+  background-origin: content-box;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+mobile-starlight-toc a[aria-current="true"]::after {
+  background: var(--ocean-ink);
+}
+
+@media (forced-colors: active) {
+  .sl-markdown-content a:not(:where(.not-content *)),
+  .home-link {
+    background-image: none;
+    text-decoration: underline;
+  }
+
+  nav.sidebar a[aria-current="page"],
+  starlight-toc a[aria-current="true"],
+  mobile-starlight-toc a[aria-current="true"] span {
+    background-image: none;
+    color: LinkText;
+  }
+}
+
+/* The wordmark: lowercase, heavy, in the text colour. */
+.site-title {
+  font-weight: 800;
+  color: var(--sl-color-white);
+}
+
 @media (max-width: 50rem) {
   button[aria-label="Menu"],
   button[aria-label="Search"] {
     min-width: 44px;
     min-height: 44px;
   }
+}
+
+/* The mobile menu button: a quiet bordered button, as on mdkg.dev, rather
+   than Starlight's high-contrast disc. */
+starlight-menu-button button {
+  background-color: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+  border: 1px solid var(--sl-color-gray-5);
+  box-shadow: none;
+}
+
+starlight-menu-button[aria-expanded="true"] button {
+  background-color: var(--sl-color-gray-5);
+  color: var(--sl-color-white);
 }

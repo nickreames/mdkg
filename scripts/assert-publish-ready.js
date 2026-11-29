@@ -137,13 +137,6 @@ function requirePackageVersions() {
   for (const scriptName of [
     "smoke:mdkg-dev",
     "smoke:mdkg-dev-docs",
-    "smoke:mdkg-dev-seo",
-    "smoke:mdkg-dev-polish-pass2",
-    "smoke:mdkg-dev-polish-pass3",
-    "smoke:mdkg-dev-polish-pass4",
-    "smoke:mdkg-dev-polish-pass5",
-    "smoke:mdkg-dev-a11y",
-    "smoke:mdkg-dev-perf",
     "smoke:demo-graph",
     "docs:check",
     "docs:release-notes",
@@ -264,11 +257,11 @@ function requirePackageVersions() {
   const smokeAliases = Object.keys(pkg.scripts).filter((name) => name.startsWith("smoke:")).sort();
   const manifestAliases = smokeManifest.aliases.map((entry) => entry.alias).sort();
   const canonicalSmokes = new Set(smokeManifest.aliases.map((entry) => entry.canonical));
-  if (smokeManifest.alias_count !== 47 || manifestAliases.length !== 47) {
-    fail("smoke manifest must map all 47 aliases");
+  if (smokeManifest.alias_count !== 40 || manifestAliases.length !== 40) {
+    fail("smoke manifest must map all 40 aliases");
   }
-  if (smokeManifest.canonical_execution_count !== 46 || canonicalSmokes.size !== 46) {
-    fail("smoke manifest must map aliases to 46 canonical executions");
+  if (smokeManifest.canonical_execution_count !== 39 || canonicalSmokes.size !== 39) {
+    fail("smoke manifest must map aliases to 39 canonical executions");
   }
   if (JSON.stringify(smokeAliases) !== JSON.stringify(manifestAliases)) {
     fail("smoke manifest aliases must match package.json");
@@ -284,8 +277,8 @@ function requirePackageVersions() {
   const sharded = smokeManifest.ci_topology.full.shards.flatMap((shard) =>
     canonicalEntries(smokeManifest, "full-shard", shard.id),
   );
-  if (sharded.length !== 46 || new Set(sharded.map((entry) => entry.canonical)).size !== 46) {
-    fail("smoke manifest full shards must partition all 46 canonical identities");
+  if (sharded.length !== 39 || new Set(sharded.map((entry) => entry.canonical)).size !== 39) {
+    fail("smoke manifest full shards must partition all 39 canonical identities");
   }
   if (smokeManifest.profiles?.docs?.length !== 4 || smokeManifest.profiles?.["mdkg-dev"]?.length !== 5) {
     fail("smoke manifest must bind four docs and five mdkg-dev behavior profiles");
@@ -878,7 +871,6 @@ function requireInitAssets() {
   if (
     !matrix.includes("npm run smoke:mdkg-dev") ||
     !matrix.includes("npm run smoke:mdkg-dev-docs") ||
-    !matrix.includes("npm run smoke:mdkg-dev-seo") ||
     !matrix.includes("npm run smoke:demo-graph") ||
     !matrix.includes("demo_agentic_coding:goal-1") ||
     !matrix.includes("template_mdkg_dev:goal-1")
@@ -1033,27 +1025,23 @@ function requireInitAssets() {
   }
   if (scope === "repository") {
   const smokeMdkgDev = requireFile("scripts/smoke-mdkg-dev.js");
-  for (const expected of ["buildSite", "llms-full.txt", "social-card.svg", "Git-native project memory", "Customize standards without forking the kernel"]) {
+  for (const expected of [
+    "buildSite",
+    "llms-full.txt",
+    "social-card.png",
+    "Shared memory and traffic control for coding agents.",
+    "vercel.json",
+    "sitemap.xml",
+    "check-links.mjs",
+  ]) {
     if (!smokeMdkgDev.includes(expected)) {
       fail(`scripts/smoke-mdkg-dev.js is missing ${expected} proof`);
     }
   }
   const smokeMdkgDevDocs = requireFile("scripts/smoke-mdkg-dev-docs.js");
-  for (const expected of ["docs:check", "SUMMARY.md", "cli-reference.md", "assertMarkdownLinks", "astro.config.mjs", "Starlight", "docs.mdkg.dev", "release-grid"]) {
+  for (const expected of ["astro.config.mjs", "Starlight", "docs.mdkg.dev", "_sync.json", "source_commit", "DOCS_DRAFT", "check-links.mjs"]) {
     if (!smokeMdkgDevDocs.includes(expected)) {
       fail(`scripts/smoke-mdkg-dev-docs.js is missing ${expected} proof`);
-    }
-  }
-  const smokeMdkgDevSeo = requireFile("scripts/smoke-mdkg-dev-seo.js");
-  for (const expected of ["JSON-LD", "softwareVersion", "sitemap.xml", "robots.txt", "llms-full.txt", "PUBLIC_MDKG_PREVIEW_NOINDEX", "vercel.app"]) {
-    if (!smokeMdkgDevSeo.includes(expected)) {
-      fail(`scripts/smoke-mdkg-dev-seo.js is missing ${expected} proof`);
-    }
-  }
-  const smokeMdkgDevPolishPass2 = requireFile("scripts/smoke-mdkg-dev-polish-pass2.js");
-  for (const expected of ["TerminalBlock", "Plan -> Work -> Evidence", "Read-only MCP", "noindex", "https://docs.mdkg.dev"]) {
-    if (!smokeMdkgDevPolishPass2.includes(expected)) {
-      fail(`scripts/smoke-mdkg-dev-polish-pass2.js is missing ${expected} proof`);
     }
   }
   }

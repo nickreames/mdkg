@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Source of public/social-card.png (1200x630). Render it with
+     `node social-card/render.mjs` from mdkg-dev/. Colours are the site's
+     dark tokens (src/styles/global.css); the transcript lines are real
+     output from mdkg's README.md, cut short where the … is. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; }
+  body {
+    width: 1200px;
+    height: 630px;
+    box-sizing: border-box;
+    padding: 64px 72px;
+    display: flex;
+    flex-direction: column;
+    background: #131316;
+    color: #f4f4f5;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .mark { font-size: 40px; font-weight: 800; letter-spacing: -0.01em; }
+  h1 {
+    margin: 36px 0 0;
+    max-width: 960px;
+    font-size: 72px;
+    line-height: 1.05;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+  }
+  .term {
+    margin-top: auto;
+    padding: 22px 26px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    background: #0f172a;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 21px;
+    line-height: 1.6;
+    color: #e0f2fe;
+    white-space: pre;
+  }
+  .out { color: #94a3b8; }
+  .hl { background: linear-gradient(90deg, #60a5fa, #38bdf8, #2dd4bf); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .foot {
+    margin-top: 26px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 24px;
+    color: #a1a1aa;
+  }
+  .foot b { color: #f4f4f5; font-weight: 650; }
+</style>
+</head>
+<body>
+  <div class="mark">mdkg</div>
+  <h1>Shared memory and traffic control for coding agents.</h1>
+  <div class="term">$ mdkg --as bob claim src/parser.rs
+<span class="out">src/parser.rs: error <span class="hl">coord.lease_held</span>: src/parser.rs is held by another lease …</span>
+<span class="out">  holder: <span class="hl">ada</span></span></div>
+  <div class="foot"><b>mdkg.dev</b><span>Pre-1.0 · macOS and Linux · MIT</span></div>
+</body>
+</html>

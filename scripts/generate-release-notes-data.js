@@ -8,8 +8,9 @@ const changelogPath = path.join(root, "CHANGELOG.md");
 const packagePath = path.join(root, "package.json");
 const publicReleasePath = path.join(root, "release", "public-release.json");
 const outputPath = path.join(root, "docs", "_generated", "release-notes.json");
+// docs.mdkg.dev's changelog page is generated from the Rust mdkg CHANGELOG
+// (docs/scripts/sync-mdkg-docs.mjs), so only this package's own copy is checked.
 const publicChangelogPaths = [
-  path.join(root, "docs", "src", "content", "docs", "project", "changelog.md"),
   path.join(root, "docs", "project", "changelog.md"),
 ];
 

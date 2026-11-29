@@ -84,14 +84,14 @@ function runGit(root: string, args: string[]) {
   return result.stdout.trim();
 }
 
-test("smoke manifest maps package aliases to 46 canonical executions", () => {
+test("smoke manifest maps package aliases to 39 canonical executions", () => {
   assert.doesNotThrow(() => ladder.validateManifest(manifest, packageJson));
   const full = ladder.canonicalEntries(manifest, "prepublish", undefined, "repository");
   const ci = ladder.canonicalEntries(manifest, "ci");
   const subgraph = full.find((entry) => entry.canonical === "smoke:subgraph");
 
-  assert.equal(manifest.alias_count, 47);
-  assert.equal(full.length, 46);
+  assert.equal(manifest.alias_count, 40);
+  assert.equal(full.length, 39);
   assert.equal(ci.length, 13);
   assert.deepEqual(ci.map((entry) => entry.canonical), manifest.ci_topology.fast.canonical);
   assert.deepEqual(subgraph?.aliases.sort(), ["smoke:bundle-import", "smoke:subgraph"]);
@@ -122,7 +122,7 @@ test("full CI shards partition all canonical smokes exactly once", () => {
     sharded.map((entry) => entry.canonical).sort(),
     full.map((entry) => entry.canonical).sort(),
   );
-  assert.equal(new Set(sharded.map((entry) => entry.canonical)).size, 46);
+  assert.equal(new Set(sharded.map((entry) => entry.canonical)).size, 39);
   assert.ok(siteShard);
 });
 

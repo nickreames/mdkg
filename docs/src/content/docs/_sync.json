@@ -1,0 +1,21 @@
+{
+  "source_commit": "e02915a4b301",
+  "pages": 86,
+  "sources": [
+    "docs/concepts.md",
+    "docs/git-graph.md",
+    "docs/install.md",
+    "docs/security.md",
+    "docs/connect.md",
+    "docs/agents.md",
+    "docs/agent-definitions.md",
+    "docs/review-receipts.md",
+    "docs/delegated-decisions.md",
+    "docs/migrating-from-0.6.md",
+    "docs/format-0.7.md",
+    "docs/serve.md",
+    "docs/api.md",
+    "docs/commands.md",
+    "CHANGELOG.md"
+  ]
+}

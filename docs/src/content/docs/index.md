@@ -1,89 +1,55 @@
 ---
-title: Markdown Knowledge Graph Docs
-description: Start here for Markdown Knowledge Graph documentation.
+title: mdkg documentation
+description: Shared memory and traffic control for coding agents, in one Git repository.
 ---
 
-Markdown Knowledge Graph (`mdkg`) is git-native project memory for AI coding agents and AI-assisted software engineering.
+mdkg is shared memory and traffic control for coding agents. It keeps
+your project's goals and decisions as Markdown in Git, and lets Claude
+Code, Codex, OpenCode and the people beside them see who is working on
+what, so two of them don't take the same work.
 
-Use these docs to install mdkg, initialize a repo, model goals and work nodes, build deterministic context packs, create handoffs, record evidence, and validate before closeout.
+Goals, decisions, designs, rules and skills live in `.mdkg/`, committed
+with your code. Claims and leases, temporary statuses, mail and a
+hash-linked log live in a SQLite store in the repository's git folder,
+never committed. A claim takes a lease on a task, a file or a folder. An
+ordinary lease lasts two hours by default, and `mdkg renew` extends it.
+Paths the config shares can have several holders, and a lease taken in
+an agent's session lasts until the session releases it or ends.
 
-## Choose your first path
+Nothing has to run in the background or be hosted: the `mdkg` CLI opens
+the files and the store when a command needs them. One kernel answers
+through four [interfaces](/concepts/interfaces/): the CLI, MCP (which
+your agent's harness starts), a local HTTP API (`mdkg serve`) and the
+`mdkg-api` Rust crate. The servers are optional.
 
-Start with the path that matches how you entered the project. Both paths converge on the same operating model: Plan -> Work -> Evidence.
+mdkg is Pre-1.0, for macOS and Linux.
 
-## Human quickstart
+## Start here
 
-Use this path when you are setting up mdkg or deciding how to introduce it to a repo.
+1. [Install](/start-here/install/) the `mdkg` binary.
+2. [Quickstart](/start-here/quickstart/): start a graph and finish one task.
+3. [Connect an agent](/agents/connect/): Claude Code, Codex or OpenCode.
 
-1. [Install mdkg](/start-here/install/).
-2. [Run the quickstart](/start-here/quickstart/).
-3. Optional: prove the [demo graph first-success path](/advanced-alpha/demo-graphs/).
-4. Learn [work node types](/concepts/work-node-types/).
-5. Transfer context with [packs and handoffs](/guides/packs-and-handoffs/).
+If something goes wrong, see [Troubleshooting](/start-here/troubleshooting/).
+[Security and limits](/start-here/security/) says what mdkg keeps where,
+and what it doesn't protect.
 
-```bash
-npm install -g mdkg
-mdkg init --agent
-mdkg index
-mdkg status
-mdkg validate
-```
+## Understand it
 
-## Agent quickstart
+- [Interfaces](/concepts/interfaces/): the CLI, MCP, the local HTTP API and the Rust library, one example each.
+- [Two planes](/concepts/two-planes/): knowledge in Git, coordination in a local store.
+- [Ids and handles](/concepts/ids-and-handles/): how nodes are named and found.
+- [Claims, statuses and the log](/concepts/coordination/): who is editing what, and how work settles.
+- [Agents, channels and mail](/concepts/agents/).
+- [Search, graph walks and packs](/concepts/search-and-packs/).
+- [Git and the graph ref](/concepts/git-and-the-graph-ref/).
 
-Use this path when a coding agent enters a repo that already has mdkg.
+## Look it up
 
-1. Read `AGENT_START.md`.
-2. Run `mdkg status`.
-3. Inspect the current goal with `mdkg goal current`.
-4. Route with `mdkg goal next`.
-5. Show and pack one work node with `mdkg show WORK_ID` and `mdkg pack WORK_ID`.
-6. Do work outside mdkg.
-7. Record evidence with checkpoints, handoffs, or task updates.
-8. Validate with `mdkg validate` before closeout.
-
-Replace `WORK_ID` with the concrete id returned by search or routing commands:
-
-```bash
-mdkg status
-mdkg goal current
-mdkg goal next
-mdkg show WORK_ID
-mdkg pack WORK_ID
-mdkg validate
-```
-
-Start read-only. Claim one scoped node only when you are ready to mutate state:
-
-`mdkg goal next` is read-only. `mdkg goal claim GOAL_ID WORK_ID` mutates the selected goal's active node after you accept the work item.
-
-For the longer agent operating loop, read [Agent Workflow](/guides/agent-workflow/).
-
-## Where to go next
-
-- [Install](/start-here/install/): requirements, global install, and first validation.
-- [Quickstart](/start-here/quickstart/): the smallest Plan -> Work -> Evidence loop.
-- [Demo Graphs](/advanced-alpha/demo-graphs/): a deterministic local first-success fixture.
-- [Work Node Types](/concepts/work-node-types/): goals, epics, tasks, tests, spikes, checkpoints, and decisions.
-- [Packs And Handoffs](/guides/packs-and-handoffs/): bounded context for humans and agents.
-- [Agent Workflow](/guides/agent-workflow/): repo-scoped agent startup, claim, evidence, and validation.
-- [Advanced Alpha](/advanced-alpha/overview/): subgraphs, bundles, read-only MCP, graph movement, and queues.
-- [CLI Reference](/reference/): command selection and generated command details.
-
-## Core concepts
-
-- Markdown and Git remain the source of truth.
-- Goals, epics, tasks, bugs, tests, spikes, and checkpoints give work durable shape.
-- `scope_refs`, `context_refs`, and `evidence_refs` keep executable work separate from background knowledge and proof.
-- Context packs and handoffs transfer bounded work instead of raw chat history.
-- Validation and doctor checks make graph state reviewable before closeout.
-
-## When to keep reading
-
-- Read [Repository Layout](/concepts/repository-layout/) before committing `.mdkg/` changes.
-- Read [Safety Boundaries](/start-here/safety-boundaries/) before putting private runtime context into graph nodes.
-- Read [CLI Reference](/reference/) when you need the current command shape.
-
-## Public alpha boundary
-
-These docs describe current public-alpha capabilities. They do not claim hosted queues, worker execution, public event/reducer/lease/materializer CLI surfaces, or comprehensive secret scanning.
+- [Command reference](/reference/commands/), generated from `--help`.
+- [MCP tools](/agents/mcp-tools/).
+- [File format 0.7](/reference/format/), frozen for 0.7.
+- [The local API](/reference/local-api/): `mdkg serve`.
+- [Release status](/start-here/release-status/): what is stable and what isn't built yet.
+- [Migrating from 0.6](/upgrade/from-0-6/), if you used the TypeScript mdkg.
+- [Changelog](/project/changelog/).

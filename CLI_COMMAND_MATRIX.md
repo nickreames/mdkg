@@ -15,7 +15,6 @@ Verification commands:
 - `npm run docs:check`
 - `npm run smoke:mdkg-dev`
 - `npm run smoke:mdkg-dev-docs`
-- `npm run smoke:mdkg-dev-seo`
 - `npm run smoke:demo-graph`
 
 mdkg.dev launch-readiness surfaces in this repo:

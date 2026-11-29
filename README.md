@@ -54,7 +54,6 @@ These surfaces are intentionally excluded from the npm package payload. They are
 npm run docs:check
 npm run smoke:mdkg-dev
 npm run smoke:mdkg-dev-docs
-npm run smoke:mdkg-dev-seo
 npm run smoke:demo-graph
 ```
 

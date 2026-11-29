@@ -1,0 +1,23 @@
+---
+// Starlight's mobile menu footer, plus the link back to mdkg.dev that the
+// header shows only on wider screens (see SiteTitle.astro).
+import DefaultMobileMenuFooter from "@astrojs/starlight/components/MobileMenuFooter.astro";
+---
+
+<a class="home-link" href="https://mdkg.dev">mdkg.dev: the mdkg home page</a>
+<DefaultMobileMenuFooter />
+
+<style>
+  .home-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-top: 1px solid var(--sl-color-gray-6);
+    color: var(--sl-color-text-accent);
+    font-size: var(--sl-text-sm);
+    text-decoration: none;
+  }
+  .home-link:hover {
+    text-decoration: underline;
+  }
+</style>

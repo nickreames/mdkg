@@ -11,16 +11,9 @@ import {
   publicReleasePaths,
   validatePublicReleaseManifest,
 } from "../release/public-release.mjs";
-import {
-  currentRelease,
-  projectCurrentRelease,
-} from "../docs/src/data/currentRelease.mjs";
 
 const canonicalManifest = JSON.parse(readFileSync(publicReleasePaths.manifest, "utf8"));
 const canonicalPackage = JSON.parse(readFileSync(publicReleasePaths.package, "utf8"));
-const canonicalReleaseNotes = JSON.parse(
-  readFileSync(new URL("../docs/_generated/release-notes.json", import.meta.url), "utf8"),
-);
 const draftManifest = { ...canonicalManifest, state: "draft" };
 const publishedManifest = { ...canonicalManifest, state: "published" };
 
@@ -53,10 +46,6 @@ test("canonical manifest is strict and its declared visibility is respected", ()
   assert.equal(projection.indexable, published);
   assert.equal(projection.site_noindex, false);
   assert.equal(after, before);
-  assert.deepEqual(currentRelease, projectCurrentRelease({
-    releaseProjection: projection,
-    releaseNotes: canonicalReleaseNotes,
-  }));
 });
 
 test("draft releases stay hidden by default locally and in production", () => {
@@ -190,122 +179,4 @@ test("loader reports malformed external fixtures without mutating them", () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
-});
-
-test("current release projection selects exact published release facts", () => {
-  const projected = projectCurrentRelease({
-    releaseProjection: canonicalProjection(),
-    releaseNotes: canonicalReleaseNotes,
-  });
-  const selected = canonicalReleaseNotes.releases.find(
-    (release) => release.version === canonicalManifest.target_version,
-  );
-
-  assert.equal(projected.visible, true);
-  assert.equal(projected.published, true);
-  assert.equal(projected.version, canonicalManifest.target_version);
-  assert.equal(projected.label, `v${canonicalManifest.target_version} · ${canonicalManifest.qualifier}`);
-  assert.equal(projected.date, selected.date);
-  assert.equal(projected.item_count, selected.item_count);
-  assert.deepEqual(projected.highlights, selected.highlights);
-});
-
-test("current release projection uses Unreleased notes for enabled draft previews", () => {
-  const projected = projectCurrentRelease({
-    releaseProjection: canonicalProjection({
-      manifest: draftManifest,
-      published: false,
-      preview_visible: true,
-    }),
-    releaseNotes: canonicalReleaseNotes,
-  });
-  const expectedHighlights = Object.values(canonicalReleaseNotes.unreleased.sections).flat().slice(0, 3);
-
-  assert.equal(projected.visible, true);
-  assert.equal(projected.published, false);
-  assert.equal(projected.preview, true);
-  assert.match(projected.label, /preview$/);
-  assert.equal(projected.item_count, canonicalReleaseNotes.unreleased.item_count);
-  assert.deepEqual(projected.highlights, expectedHighlights);
-});
-
-test("hidden drafts render no current release supplement without resolving notes", () => {
-  const projected = projectCurrentRelease({
-    releaseProjection: canonicalProjection({
-      manifest: draftManifest,
-      published: false,
-      preview_visible: false,
-      visible: false,
-    }),
-    releaseNotes: null,
-  });
-
-  assert.deepEqual(projected, {
-    visible: false,
-    published: false,
-    preview: false,
-    version: canonicalManifest.target_version,
-    qualifier: canonicalManifest.qualifier,
-  });
-});
-
-test("current release projection fails closed on inconsistent generated data", () => {
-  const withoutTarget = {
-    ...canonicalReleaseNotes,
-    releases: canonicalReleaseNotes.releases.filter(
-      (release) => release.version !== canonicalManifest.target_version,
-    ),
-  };
-  assert.throws(
-    () => projectCurrentRelease({
-      releaseProjection: canonicalProjection(),
-      releaseNotes: withoutTarget,
-    }),
-    /has no generated release entry/,
-  );
-
-  assert.throws(
-    () => projectCurrentRelease({
-      releaseProjection: canonicalProjection(),
-      releaseNotes: { ...canonicalReleaseNotes, latest_release: "mismatch" },
-    }),
-    /must match latest release/,
-  );
-
-  const selected = canonicalReleaseNotes.releases.find(
-    (release) => release.version === canonicalManifest.target_version,
-  );
-  assert.throws(
-    () => projectCurrentRelease({
-      releaseProjection: canonicalProjection(),
-      releaseNotes: {
-        ...canonicalReleaseNotes,
-        releases: canonicalReleaseNotes.releases.map((release) =>
-          release === selected ? { ...release, item_count: release.item_count + 1 } : release,
-        ),
-      },
-    }),
-    /item_count does not match/,
-  );
-});
-
-test("current release component and generator contain no release-version literals", () => {
-  const component = readFileSync(
-    new URL("../docs/src/components/CurrentReleaseSupplement.astro", import.meta.url),
-    "utf8",
-  );
-  const generator = readFileSync(
-    new URL("../scripts/generate-release-notes-data.js", import.meta.url),
-    "utf8",
-  );
-  const footer = readFileSync(
-    new URL("../docs/src/components/Footer.astro", import.meta.url),
-    "utf8",
-  );
-
-  assert.doesNotMatch(component, /\bv?\d+\.\d+\.\d+\b/);
-  assert.doesNotMatch(component, /release-v\d+/i);
-  assert.doesNotMatch(generator, /ReleaseV\d+Supplement/);
-  assert.doesNotMatch(footer, /ReleaseV\d+Supplement/);
-  assert(footer.includes("CurrentReleaseSupplement"));
 });

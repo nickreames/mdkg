@@ -1,82 +1,79 @@
 ---
-const docsUrl = String(
-  import.meta.env.PUBLIC_MDKG_DOCS_URL || "https://docs.mdkg.dev/"
-);
+import { links } from "../data/site.mjs";
 
-const links = [
-  { href: "/quickstart/", label: "Quickstart" },
-  { href: "/demos/", label: "Demos" },
-  { href: docsUrl, label: "Docs ↗", external: true },
-  { href: "https://github.com/nickreames/mdkg", label: "GitHub ↗", external: true },
-  { href: "https://www.npmjs.com/package/mdkg", label: "npm ↗", external: true }
+const items = [
+  { href: links.docsQuickstart, label: "Quickstart" },
+  { href: links.docs, label: "Docs" },
+  { href: links.github, label: "GitHub" }
 ];
 ---
 
-<nav class="nav" aria-label="Main navigation">
-  <a class="brand" href="/">
-    <span>mdkg</span>
-  </a>
-  <div class="links">
-    {links.map((link) => (
-      <a
-        href={link.href}
-        target={link.external ? "_blank" : undefined}
-        rel={link.external ? "noopener noreferrer" : undefined}
-      >
-        {link.label}
-      </a>
-    ))}
-  </div>
-</nav>
+<header class="site-header">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="/">mdkg</a>
+    <ul class="links">
+      {items.map((item) => (
+        <li><a href={item.href}>{item.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
 
 <style>
+  .site-header {
+    border-bottom: 1px solid var(--border);
+  }
+
   .nav {
     display: flex;
+    flex-wrap: wrap;
     width: min(1120px, calc(100% - 32px));
-    min-height: 68px;
+    min-height: 64px;
     margin: 0 auto;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
-  }
-
-  .brand,
-  .links {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    column-gap: 16px;
   }
 
   .brand {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--text);
+    background: none;
+    font-size: 1.15rem;
     font-weight: 800;
     text-decoration: none;
   }
 
   .links {
+    display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    margin: 0 -10px 0 0;
+    padding: 0;
+    list-style: none;
   }
 
   .links a {
-    color: var(--zinc-700);
-    font-size: 0.94rem;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 10px;
+    color: var(--text-2);
+    font-size: 0.95rem;
     font-weight: 650;
     text-decoration: none;
+    --underline-y: calc(50% + 0.8em);
+    --underline-rest: 0 2px;
   }
 
   .links a:hover {
-    color: var(--blue-700);
+    color: var(--text);
   }
 
-  @media (max-width: 680px) {
-    .nav {
-      align-items: flex-start;
-      flex-direction: column;
-      padding: 16px 0;
-    }
-
-    .links {
-      justify-content: flex-start;
+  @media (max-width: 359px) {
+    .links a {
+      padding: 0 8px;
     }
   }
 </style>

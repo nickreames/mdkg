@@ -1,0 +1,120 @@
+---
+// The install channels as a row of choices, one command shown at a time.
+// Native radio buttons, so it needs no script and works by keyboard (arrow
+// keys move between channels). Without :has() support every command shows,
+// stacked. Commands and notes follow mdkg's docs/install.md:7-14 at v0.7.5.
+import CommandLine from "./CommandLine.astro";
+import { installChannels } from "../data/site.mjs";
+---
+
+<fieldset class="picker">
+  <legend class="visually-hidden">Install with</legend>
+  <div class="choices">
+    {installChannels.map((channel, index) => (
+      <>
+        <input type="radio" name="install-channel" id={`install-${channel.id}`} value={channel.id} checked={index === 0} />
+        <label for={`install-${channel.id}`}>{channel.label}</label>
+      </>
+    ))}
+  </div>
+  {installChannels.map((channel) => (
+    <div class={`panel panel-${channel.id}`}>
+      <CommandLine command={channel.command} label={`${channel.label} install`} />
+      <p class="note" set:html={channel.note} />
+    </div>
+  ))}
+</fieldset>
+
+<style>
+  .picker {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 13px;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    color: var(--text-2);
+    font-size: 0.92rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  label:hover {
+    color: var(--text);
+  }
+
+  /* The chosen channel: an ocean-ink border (the fill clipped to the
+     padding box, the gradient showing through the transparent border). */
+  input:checked + label {
+    background:
+      linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+      var(--ocean-ink) border-box;
+    color: var(--text);
+  }
+
+  input:focus-visible + label {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .panel + .panel {
+    margin-top: 12px;
+  }
+
+  .note {
+    margin: 6px 0 0;
+    color: var(--text-3);
+    font-size: 0.86rem;
+  }
+
+  .note :global(code) {
+    font-size: 0.92em;
+  }
+
+  /* With :has(), show only the chosen channel. */
+  @supports selector(:has(*)) {
+    .panel {
+      display: none;
+    }
+
+    .panel + .panel {
+      margin-top: 0;
+    }
+
+    .picker:has(#install-homebrew:checked) .panel-homebrew,
+    .picker:has(#install-npm:checked) .panel-npm,
+    .picker:has(#install-shell:checked) .panel-shell,
+    .picker:has(#install-cargo:checked) .panel-cargo,
+    .picker:has(#install-pypi:checked) .panel-pypi {
+      display: block;
+    }
+  }
+
+  @media (forced-colors: active) {
+    input:checked + label {
+      border-color: Highlight;
+      background: none;
+    }
+  }
+</style>

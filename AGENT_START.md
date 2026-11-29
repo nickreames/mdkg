@@ -237,7 +237,6 @@ Build and verification:
 - `npm run docs:check`
 - `npm run smoke:mdkg-dev`
 - `npm run smoke:mdkg-dev-docs`
-- `npm run smoke:mdkg-dev-seo`
 - `npm run smoke:demo-graph`
 
 When you need a full command reference, use `CLI_COMMAND_MATRIX.md` or `mdkg help <command>`.

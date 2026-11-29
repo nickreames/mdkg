@@ -1,0 +1,130 @@
+---
+// The mdkg 0.7.5 announcement, released 2026-11-29. The text follows the
+// public v0.7.5 tag (e02915a4). The page
+// is not linked from navigation and is not in the sitemap. Every sentence
+// rests on mdkg CHANGELOG.md "## 0.7.5" at v0.7.5 (or the docs it
+// names); see the 0.7.5 rows in ../../../CLAIMS.md.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TerminalBlock from "../../components/TerminalBlock.astro";
+import CommandLine from "../../components/CommandLine.astro";
+import { links } from "../../data/site.mjs";
+
+const version = "0.7.5";
+const storeCopy = "coord.sqlite.pre-5+msg5-to-7+msg5.sqlite";
+const date = "2026-11-29";
+const releaseNotes = `${links.github}/releases/tag/v0.7.5`;
+const installs = [
+  { label: "Homebrew", command: "brew install mdkg-dev/tap/mdkg" },
+  { label: "npm", command: "npm install --global mdkg" },
+  { label: "PyPI", command: "pipx install mdkg" },
+  { label: "Cargo", command: "cargo install mdkg --locked" },
+  {
+    label: "Shell (macOS, Linux)",
+    command: "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/mdkg-dev/mdkg/releases/download/v0.7.5/mdkg-installer.sh | sh"
+  }
+];
+---
+
+<BaseLayout
+  title="mdkg 0.7.5: one kernel behind every interface"
+  description="mdkg 0.7.5 puts the CLI, the MCP server and the local HTTP API behind one dispatcher, and adds sessions, a work queue and more review receipt tools."
+>
+  <article class="container post">
+    <p class="meta">mdkg {version} · {date}</p>
+    <h1>mdkg 0.7.5: one kernel behind every interface.</h1>
+    <p class="intro">0.7.5 puts the CLI, the MCP server and the local HTTP API behind one dispatcher, runs more of its git reads in process, and adds sessions, a work queue and more review receipt tools for software that builds on mdkg.</p>
+
+    <h2>The kernel</h2>
+    <ul>
+      <li><strong>One dispatcher.</strong> Kernel operations live in <code>mdkg-api</code> and launcher operations in <code>mdkg-run</code>. The binary registers both in one dispatcher for the CLI, MCP and HTTP, and the operations that moved keep their names, routes and schema ids.</li>
+      <li><strong>Git in process.</strong> Ref, history and changed-path reads now run in process on supported repositories. On mdkg's scale fixture, <code>agents status</code>, <code>config show</code>, <code>msg inbox --limit 50</code> and <code>goal next</code> went from 18, 8, 16 and 4 git processes to zero.</li>
+      <li><strong>Events, not polling.</strong> <code>events wait</code> waits for queue, mail or review activity after a cursor, and named mail watches can resume from a saved position. Idle supervisors wait for events in process.</li>
+    </ul>
+
+    <h2>For software that builds on mdkg</h2>
+    <ul>
+      <li><strong>Sessions and a work queue.</strong> The <code>session</code> and <code>queue</code> commands record sessions and manage queued work. A lease taken in a session belongs to that session.</li>
+      <li><strong>Review receipts.</strong> An untaken review can be withdrawn and passed to another reviewer in one transaction. <code>review rounds</code> reports the used and allowed rounds, and reviewers record findings and complete their rounds with <code>entry finding</code> and <code>entry complete</code>.</li>
+      <li><strong>Safe retries.</strong> Repeating <code>mdkg new --request-id</code> with the same id and inputs returns the original node, and <code>--body-file</code> writes the node's body, so a task can be made ready to claim in one line.</li>
+      <li><strong>Batch edits.</strong> <code>mdkg batch</code> applies several node edits in one commit.</li>
+      <li><strong>Sources from other repositories.</strong> <code>source</code> tracks files pinned in other repositories.</li>
+      <li><strong>Architecture guards.</strong> <code>mdkg guard</code> checks crate dependencies, process launches, timers and git process budgets. Temporary exceptions name an owner and an expiry date; permanent entries give a reason.</li>
+    </ul>
+
+    <h2>Read this before you upgrade from 0.7.4</h2>
+    <ul>
+      <li><strong>The coordinator store moves from schema 5 to 7.</strong> The first writable open that can upgrade it saves a copy first, named <code>{storeCopy}</code> (with a numbered suffix if that name is taken). Mail stays at schema 5, so <code>mdkg doctor</code> shows <code>schema 7+msg5</code>. Older builds refuse the upgraded store. To go back, stop everything using the store, find this upgrade's copy with <code>mdkg store snapshots</code>, restore it with <code>mdkg store restore</code> using 0.7.5, then switch builds; restoring discards writes made since that copy.</li>
+      <li><strong>Going back to 0.7.4 also means removing the merge driver.</strong> 0.7.5 registers one that 0.7.4 doesn't have, so overlapping node merges would fail. After the store restore, run <code>git config --remove-section merge.mdkg-node</code>, remove the <code>merge=mdkg-node</code> line from <code>.mdkg/.gitattributes</code>, switch builds, run 0.7.4's <code>mdkg install</code> to put back its git hooks, and commit. <code>mdkg install --undo</code> is not the way back: it leaves the store as it is and also reverts what earlier installs set up. <a href={`${links.docsTroubleshooting}#going-back-to-074`}>The steps, in order</a>.</li>
+      <li><strong>Replace every mdkg binary that shares the store.</strong> A 0.7.4 process refuses mail writes after the upgrade, even one that opened the store before it.</li>
+      <li><strong>Source builds now upgrade unmanaged stores.</strong> A 0.7.5 build from a source checkout upgrades an unmanaged store on its first eligible writable open, and an installed 0.7.4 binary then refuses it. Mark development stores as managed, or keep source builds off your real stores.</li>
+      <li><strong>Run <code>mdkg install</code> again</strong> to refresh the git hooks and register the node merge driver. The pre-commit and pre-push hooks now stop git if mdkg rejects the change or can't finish the check.</li>
+      <li><strong>The 0.6 command aliases are gone.</strong> <code>task start</code>, <code>task update</code>, <code>task done</code>, <code>goal claim</code> and <code>checkpoint new</code> are now unknown commands. See <a href={links.docsMigrate}>what replaced them</a>.</li>
+      <li><strong>Review and close rules changed.</strong> The default cap is two code review rounds per node, configurable under <code>coordination.reviews.round_cap</code>; verification rounds don't count. <code>done</code> checks how reviewed work landed: by a merge commit, or by a fast-forward to a reviewed head whose first review round started from main. <code>entry landing</code> checks the landing before you close the task.</li>
+      <li><strong><code>mdkg affected</code> is withdrawn,</strong> with its route, operation and schema.</li>
+      <li><strong>Agent defaults changed.</strong> A new task starts a fresh session, claiming a task during a turn starts work on it in the next turn, and transient failures retry with backoff. Set <code>session: resume</code> or <code>retry: none</code> to keep the previous behavior.</li>
+    </ul>
+
+    <p>Read the <a href={`${links.docsStatus}#known-issues-in-075`}>known issues in 0.7.5</a> too.</p>
+
+    <h2>Install or upgrade</h2>
+    <ul class="installs">
+      {installs.map((item) => (
+        <li>
+          <span class="install-label">{item.label}</span>
+          <CommandLine command={item.command} label={item.label} />
+        </li>
+      ))}
+    </ul>
+    <TerminalBlock title="After upgrading" transcript={["$ mdkg --version", "$ mdkg install", "$ mdkg doctor"]} />
+    <p class="meta">Full notes: <a href={releaseNotes}>the v0.7.5 release</a> and the <a href={links.docsChangelog}>changelog</a>. Source: <a href={links.github}>{links.github.replace("https://", "")}</a></p>
+  </article>
+</BaseLayout>
+
+<style>
+  .installs {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .install-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text);
+    font-weight: 650;
+  }
+
+
+  .post {
+    max-width: 760px;
+    padding: 48px 0 64px;
+  }
+
+  .post > * + * {
+    margin-top: 20px;
+  }
+
+  .post h1 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+
+  .post h2 {
+    margin-top: 40px;
+    font-size: 1.4rem;
+  }
+
+  .meta {
+    color: var(--text-3);
+    font-size: 0.92rem;
+  }
+
+  .intro,
+  ul {
+    color: var(--text-2);
+  }
+
+  ul {
+    display: grid;
+    gap: 12px;
+    padding-left: 20px;
+  }
+</style>

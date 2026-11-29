@@ -1,100 +1,68 @@
 ---
-const docsUrl = String(
-  import.meta.env.PUBLIC_MDKG_DOCS_URL || "https://docs.mdkg.dev/"
-);
+import { links } from "../data/site.mjs";
 
-const groups = [
-  {
-    title: "Product",
-    links: [
-      { href: "/", label: "Home" },
-      { href: "/quickstart/", label: "Quickstart" },
-      { href: "/demos/", label: "Demos" },
-      { href: "/trust/", label: "Trust" },
-      { href: "/alpha/", label: "Alpha" }
-    ]
-  },
-  {
-    title: "Learn",
-    links: [
-      { href: "/llms.txt", label: "llms.txt" },
-      { href: docsUrl, label: "Docs ↗", external: true },
-      { href: "https://github.com/nickreames/mdkg", label: "GitHub ↗", external: true },
-      { href: "https://www.npmjs.com/package/mdkg", label: "npm ↗", external: true }
-    ]
-  }
+const items = [
+  { href: links.docs, label: "Docs" },
+  { href: links.github, label: "GitHub" },
+  { href: links.docsStatus, label: "Release status" },
+  { href: links.docsMigrate, label: "Upgrading from 0.6" },
+  { href: links.docsSecurity, label: "Security and limits" },
+  { href: links.docsChangelog, label: "Changelog" }
 ];
 ---
 
 <footer class="footer">
-  <div class="container footer-grid">
-    <div>
-      <strong>Markdown Knowledge Graph</strong>
-      <p>Git-native project memory for AI coding agents. Developer preview; advanced contracts may change before v1.</p>
-    </div>
-    {groups.map((group) => (
-      <div>
-        <h2>{group.title}</h2>
-        <ul>
-          {group.links.map((link) => (
-            <li>
-              <a
-                href={link.href}
-                target={link.external ? "_blank" : undefined}
-                rel={link.external ? "noopener noreferrer" : undefined}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))}
+  <div class="container footer-row">
+    <p>mdkg · MIT</p>
+    <ul>
+      {items.map((item) => (
+        <li><a href={item.href}>{item.label}</a></li>
+      ))}
+    </ul>
   </div>
 </footer>
 
 <style>
   .footer {
-    padding: 42px 0;
+    padding: 24px 0;
     border-top: 1px solid var(--border);
-    background: var(--zinc-50);
+    background: var(--surface);
   }
 
-  .footer-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(160px, 0.5fr));
-    gap: 28px;
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
   }
 
-  p,
-  a {
-    color: var(--zinc-600);
-  }
-
-  h2 {
-    font-size: 1rem;
-    margin-bottom: 10px;
+  p {
+    color: var(--text-3);
+    font-weight: 650;
   }
 
   ul {
-    display: grid;
-    gap: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -8px;
     padding: 0;
-    margin: 0;
     list-style: none;
   }
 
   a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 8px;
+    color: var(--text-2);
+    font-size: 0.92rem;
     text-decoration: none;
+    --underline-y: calc(50% + 0.8em);
+    --underline-rest: 0 2px;
   }
 
   a:hover {
-    color: var(--blue-700);
-  }
-
-  @media (max-width: 700px) {
-    .footer-grid {
-      grid-template-columns: 1fr;
-    }
+    color: var(--text);
   }
 </style>
