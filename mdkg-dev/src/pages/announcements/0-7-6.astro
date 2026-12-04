@@ -1,0 +1,155 @@
+---
+// The mdkg 0.7.6 announcement. Every sentence rests on mdkg CHANGELOG.md
+// "## 0.7.6" at 0.7.6 (or the docs it names); see the 0.7.6 rows in
+// ../../../CLAIMS.md. The page is linked from the footer and listed in the
+// sitemap. The 0.7.5 announcement stays at /announcements/0-7-5/.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CommandLine from "../../components/CommandLine.astro";
+import { links, pypiLag } from "../../data/site.mjs";
+
+const version = "0.7.6";
+const storeCopy = "coord.sqlite.pre-7+msg5-to-8+msg5.sqlite";
+// Set at publish: the release date, used for the visible date and
+// article:published_time alike.
+const date = "2026-12-03";
+const releaseNotes = `${links.github}/releases/tag/v0.7.6`;
+const installs = [
+  { label: "Homebrew", command: "brew install mdkg-dev/tap/mdkg" },
+  { label: "npm", command: "npm install --global mdkg" },
+  { label: "PyPI", command: "pipx install mdkg", note: pypiLag?.upgrade },
+  { label: "Cargo", command: "cargo install mdkg --locked" },
+  {
+    label: "Shell (macOS, Linux)",
+    command: "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/mdkg-dev/mdkg/releases/download/v0.7.6/mdkg-installer.sh | sh"
+  }
+];
+const afterUpgrade = [
+  { label: "Check the build: it must print 0.7.6 before you go on", command: "mdkg --version" },
+  { label: "Update the bundled mdkg-workflow skill (then re-apply your own additions to it)", command: "mdkg skills add mdkg-workflow --replace" },
+  { label: "Refresh mirrors and projections (add --mcp-actor <name> if you need it)", command: "mdkg install" },
+  { label: "Check the setup: it shows schema 8+msg5", command: "mdkg doctor" }
+];
+---
+
+<BaseLayout
+  title="mdkg 0.7.6: a new graph branch, fenced mail watches and store snapshots"
+  description="mdkg 0.7.6 starts new graphs on refs/heads/mdkg-sync, fences named mail watches in store schema 8, checks active tasks for EARS sections, and adds store snapshots and session handover."
+  ogType="article"
+  published={date}
+>
+  <article class="container post">
+    <p class="meta">mdkg {version} · <time datetime={date}>{date}</time></p>
+    <h1>mdkg 0.7.6: a new graph branch, fenced mail watches and store snapshots.</h1>
+    <p class="intro">0.7.6 starts new graphs on <code>refs/heads/mdkg-sync</code>, moves the coordinator store to schema 8 so each named mail watch has one owner, checks active task nodes for EARS sections, and adds remote peer reach, store snapshots and session handover.</p>
+
+    <h2>Read this before you upgrade from 0.7.5</h2>
+    <ul>
+      <li><strong>New graphs live on <code>refs/heads/mdkg-sync</code>.</strong> Graphs on <code>refs/heads/mdkg-graph</code> keep working, with no end date, and a <code>mdkg.graph.ref</code> you configured is kept. In a fresh clone, <code>mdkg install --setup local|personal|professional</code> (with <code>--graph-remote &lt;name&gt;</code> for <code>professional</code>) adopts either graph branch when it is the only one found: local branches, plus branches fetched from the graph remote for <code>personal</code> and <code>professional</code>. A plain <code>mdkg install</code> keeps checkout mode. If both branches exist within that scope, install stops and asks you to set <code>mdkg.graph.ref</code>.</li>
+      <li>
+        <strong>The coordinator store moves from schema 7 to 8.</strong> The first writable open that can upgrade it saves a copy first, named <code>{storeCopy}</code> (with a numbered suffix if that name is taken). With <code>MDKG_REFUSE_STORE_UPGRADE</code> set to anything but empty or <code>0</code>, no process upgrades the store, even with <code>--allow-store-upgrade</code>. Mail tables stay at schema 5, so <code>mdkg doctor</code> shows <code>schema 8+msg5</code>. Earlier builds refuse a schema 8 store, so replace every <code>mdkg</code> binary that shares the store before you upgrade. To go back:
+        <ol>
+          <li>Stop every process using the store.</li>
+          <li>With 0.7.6, find the pre-upgrade copy with <code>mdkg store snapshots</code>, then run <code>mdkg store restore &lt;snapshot&gt;</code>. Restoring drops writes made after the upgrade, such as mail received on 0.7.6.</li>
+          <li>Switch back to 0.7.5 before reopening the store.</li>
+        </ol>
+      </li>
+      <li><strong>Active task nodes need EARS sections.</strong> Creating, saving or validating an active task node (not <code>done</code>, <code>archived</code> or <code>backlog</code>) checks it for EARS requirements, <code>Out of scope</code> and <code>Done when</code> sections, and reject unfilled template lines. A graph that already has active task nodes migrates in steps, used together: run <code>mdkg validate --emit-baseline &lt;starting-commit&gt;</code>, which reports the baseline and writes no file; save the approved JSON as <code>.mdkg/ears-baseline.json</code> and commit it; then run <code>mdkg validate --legacy</code>, which turns unchanged baselined tasks into <code>legacy task:</code> warnings. Without a committed baseline, <code>--legacy</code> refuses; without <code>--legacy</code>, <code>validate</code> ignores the baseline.</li>
+      <li><strong>Refresh <code>mdkg-workflow</code> where it's installed.</strong> <code>mdkg skills add mdkg-workflow --replace</code> updates the bundled skill to 0.7.6. It replaces your project's additions to <code>.mdkg/skills/mdkg-workflow/SKILL.md</code>, so re-apply them afterward. Then run <code>mdkg install</code> (with <code>--mcp-actor &lt;name&gt;</code> if you need it) to refresh mirrors and projections.</li>
+    </ul>
+
+    <h2>What's new</h2>
+    <ul>
+      <li><strong>Remote peer reach.</strong> <code>mdkg machine join</code> verifies <code>status</code> for a graph over a configured command transport, then writes <code>machine.id</code> and <code>reach.&lt;graph_id&gt;</code> to machine-local config, so commands and MCP tools route to the owning machine's store over <code>serve --stdio</code>. When <code>--peer</code> names an already-enrolled hub peer, it also checks that the hub attests that peer, the required features and this build's store schema. Machine enrolment commands aren't built yet: they refuse with <code>api.unsupported</code>. Peer-bound hub requests bind remote operations and routed hooks to enrolled peers.</li>
+      <li><strong>Fenced named mail watches.</strong> Each named mail watch holds its own lease, so one waiter owns it. Deliveries are recorded as attempts, and a delivery that keeps failing is parked outside active waits.</li>
+      <li><strong>Store snapshots.</strong> <code>mdkg store snapshot</code> captures a consistent copy of the coordinator store, and <code>mdkg store verify</code> checks one.</li>
+      <li><strong>Session handover.</strong> <code>mdkg handover</code> publishes checkpoints and mails the next orchestrator a dated start pack. <code>mdkg orient</code> reads that pack, or renders current context and work.</li>
+      <li><strong>Naming the MCP server's actor.</strong> <code>mdkg mcp</code> reports the actor it resolved and where the name came from, and <code>mdkg install --mcp-actor &lt;name&gt;</code> writes that actor into the MCP configs it generates. <a href={links.docsMcpActor}>Who the MCP server acts as</a>.</li>
+      <li><strong>Wake and mail hardening.</strong> mdkg counts and reports missed wake-ups (<code>EACCES</code> or <code>EPERM</code>), adds broadcast wake notifications, returns <code>armed_for_secs</code> on <code>msg.wait</code>, and serializes HTTP delivery receipts with mail acknowledgements.</li>
+      <li><strong>Public export and leak-scanner hardening.</strong> The public export scanner also detects hex, Base64, wrapped Base64 and delimited entry-name encodings, its personal-name exemption for the pairing test vector is gone, and private host references were scrubbed from the shipped crates and guard configs.</li>
+    </ul>
+
+    <h2>Install or upgrade</h2>
+    <p>These commands install mdkg on a machine that doesn't have it. On a machine with 0.7.5, update mdkg through the channel you installed it with, and replace every <code>mdkg</code> binary that shares the store. Then check that <code>mdkg --version</code> prints 0.7.6 before the steps under "After upgrading": a 0.7.5 binary would refresh the skill and projections as 0.7.5.</p>
+    <ul class="installs">
+      {installs.map((item) => (
+        <li>
+          <span class="install-label">{item.label}</span>
+          <CommandLine command={item.command} label={item.label} />
+          {item.note && <p class="install-note">{item.note}</p>}
+        </li>
+      ))}
+    </ul>
+    <h3>After upgrading</h3>
+    <ul class="installs">
+      {afterUpgrade.map((item) => (
+        <li>
+          <span class="install-label">{item.label}</span>
+          <CommandLine command={item.command} label={item.command} />
+        </li>
+      ))}
+    </ul>
+    <p class="meta">Full notes: <a href={releaseNotes}>the v0.7.6 release</a> and the <a href={links.docsChangelog}>changelog</a>. The previous release: <a href="/announcements/0-7-5/">mdkg 0.7.5</a>. Source: <a href={links.github}>{links.github.replace("https://", "")}</a></p>
+  </article>
+</BaseLayout>
+
+<style>
+  .installs {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .install-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  .install-note {
+    margin: 6px 0 0;
+    color: var(--text-3);
+    font-size: 0.86rem;
+  }
+
+  .post {
+    max-width: 760px;
+    padding: 48px 0 64px;
+  }
+
+  .post > * + * {
+    margin-top: 20px;
+  }
+
+  .post h1 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+
+  .post h2 {
+    margin-top: 40px;
+    font-size: 1.4rem;
+  }
+
+  .meta {
+    color: var(--text-3);
+    font-size: 0.92rem;
+  }
+
+  .intro,
+  ul,
+  ol {
+    color: var(--text-2);
+  }
+
+  ul {
+    display: grid;
+    gap: 12px;
+    padding-left: 20px;
+  }
+
+  ol {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+    padding-left: 20px;
+  }
+</style>

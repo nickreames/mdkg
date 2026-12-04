@@ -8,9 +8,7 @@ export function GET() {
     "",
     "> Shared memory and traffic control for coding agents.",
     "",
-    "mdkg keeps your project's goals and decisions as Markdown in Git, and lets Claude Code, Codex, OpenCode and the people beside them see who is working on what, so two of them don't take the same work. Pre-1.0 · macOS and Linux · MIT.",
-    "",
-    "mdkg.dev is one page. Everything else is in the docs.",
+    "mdkg keeps your project's goals and decisions as Markdown in Git, and lets Claude Code, Codex, OpenCode, Antigravity (agy) and the people beside them see who is working on what, so two of them don't take the same work. Pre-1.0 · macOS and Linux · MIT.",
     "",
     "## What it keeps",
     "",
@@ -43,6 +41,8 @@ export function GET() {
     `- [Upgrading from 0.6](${links.docsMigrate})`,
     `- [Command reference](${links.docsCommands})`,
     `- [Source](${links.github})`,
+    "- [mdkg 0.7.6 release notes](https://mdkg.dev/announcements/0-7-6/)",
+    "- [mdkg 0.7.5 release notes](https://mdkg.dev/announcements/0-7-5/)",
     "- [Longer primer](https://mdkg.dev/llms-full.txt)",
     ""
   ].join("\n");

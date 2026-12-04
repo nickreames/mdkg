@@ -1,11 +1,10 @@
 ---
 // The mdkg 0.7.5 announcement, released 2026-11-29. The text follows the
 // public v0.7.5 tag (e02915a4). The page
-// is not linked from navigation and is not in the sitemap. Every sentence
+// is linked from the footer and listed in the sitemap. Every sentence
 // rests on mdkg CHANGELOG.md "## 0.7.5" at v0.7.5 (or the docs it
 // names); see the 0.7.5 rows in ../../../CLAIMS.md.
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import TerminalBlock from "../../components/TerminalBlock.astro";
 import CommandLine from "../../components/CommandLine.astro";
 import { links } from "../../data/site.mjs";
 
@@ -23,14 +22,21 @@ const installs = [
     command: "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/mdkg-dev/mdkg/releases/download/v0.7.5/mdkg-installer.sh | sh"
   }
 ];
+const afterUpgrade = [
+  { label: "Check the build", command: "mdkg --version" },
+  { label: "Register the merge driver and refresh existing Git hooks", command: "mdkg install" },
+  { label: "Check the setup", command: "mdkg doctor" }
+];
 ---
 
 <BaseLayout
   title="mdkg 0.7.5: one kernel behind every interface"
   description="mdkg 0.7.5 puts the CLI, the MCP server and the local HTTP API behind one dispatcher, and adds sessions, a work queue and more review receipt tools."
+  ogType="article"
+  published={date}
 >
   <article class="container post">
-    <p class="meta">mdkg {version} · {date}</p>
+    <p class="meta">mdkg {version} · <time datetime={date}>{date}</time> · A newer release: <a href="/announcements/0-7-6/">mdkg 0.7.6</a></p>
     <h1>mdkg 0.7.5: one kernel behind every interface.</h1>
     <p class="intro">0.7.5 puts the CLI, the MCP server and the local HTTP API behind one dispatcher, runs more of its git reads in process, and adds sessions, a work queue and more review receipt tools for software that builds on mdkg.</p>
 
@@ -75,7 +81,15 @@ const installs = [
         </li>
       ))}
     </ul>
-    <TerminalBlock title="After upgrading" transcript={["$ mdkg --version", "$ mdkg install", "$ mdkg doctor"]} />
+    <h3>After upgrading</h3>
+    <ul class="installs">
+      {afterUpgrade.map((item) => (
+        <li>
+          <span class="install-label">{item.label}</span>
+          <CommandLine command={item.command} label={item.command} />
+        </li>
+      ))}
+    </ul>
     <p class="meta">Full notes: <a href={releaseNotes}>the v0.7.5 release</a> and the <a href={links.docsChangelog}>changelog</a>. Source: <a href={links.github}>{links.github.replace("https://", "")}</a></p>
   </article>
 </BaseLayout>

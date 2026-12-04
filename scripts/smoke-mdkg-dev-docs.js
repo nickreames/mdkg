@@ -60,6 +60,7 @@ const FORBIDDEN = [
   { label: "public alpha", pattern: /public alpha/i },
   { label: "Omni", pattern: /\bomni\b/i },
   { label: "ochatr", pattern: /ochatr/i },
+  { label: "a private account name", pattern: /nickreames/i },
 ];
 const DRAFT_BANNER = "Draft docs, not published.";
 

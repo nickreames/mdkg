@@ -23,7 +23,12 @@ $ mdkg entry gate task-01a22424-159d-7501-b1b9-9b394ac5107c
 gate fails at faf8af6ba2dfce6c43db8da10a967ced22b4cb69
   fails: condition 1 findings_open (F1)
     hint: fix them and have them verified, or have a coordinator record a residual
+error entry.gate_failed: task-01a22424-159d-7501-b1b9-9b394ac5107c's gate fails at faf8af6ba2dfce6c43db8da10a967ced22b4cb69: 1 failing condition
+  hint: settle each listed failure, then run `done` (or the gate) again
 ```
+
+The report goes to standard output, and the last two lines, the
+diagnostic, to standard error.
 
 A blocking finding keeps blocking once it is fixed, until the fix is
 verified. A person or the node's coordinator can instead accept it as a

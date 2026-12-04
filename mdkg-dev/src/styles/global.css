@@ -1,14 +1,17 @@
 /* Tokens shared with docs.mdkg.dev. Theme follows prefers-color-scheme.
 
-   Accents are the ocean gradient of the earlier site: blue-700, sky-500,
-   teal-500. That exact gradient is only decoration (nothing reads on it),
-   because sky-500 and teal-500 are under 3:1 on white and blue-700 is under
-   3:1 on the dark background. Wherever an accent carries text, a stroke or
-   a state, it uses the same blue, sky, teal ramp at steps that pass:
-   --ocean-ink (text and strokes on the page, 4.98:1 or more against every
-   surface), --ocean-fill under --on-ocean (labels, 5.47:1 or more), and
-   --ocean-ink-terminal on the always-dark terminal (7:1 or more). Outlines
-   can't take a gradient, so focus rings are solid sky. */
+   Accents are the Ocean Flow ramp of the earlier site: blue, sky, teal.
+   The exact old gradient (--ocean: blue-700, sky-500, teal-500) is only
+   decoration, such as the terminal's dot: sky-500 and teal-500 are under
+   3:1 on white and blue-700 is under 3:1 on the dark background. Wherever
+   an accent carries text, a fill or a state it is one solid, AA-safe step
+   of the same ramp:
+     light  #1d4ed8 > #0369a1 > #0f766e
+     dark   #60a5fa > #38bdf8 > #2dd4bf
+   Links are the first step and the second on hover; the button is filled
+   with the first and the second on hover; the terminal (always dark) uses
+   the dark steps. A link's underline is solid too, in the link's own
+   colour. */
 :root {
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
@@ -23,16 +26,17 @@
   --text-3: #52525b;
   --accent: #1d4ed8;
   --accent-hover: #0369a1;
+  --button-bg: #1d4ed8;
+  --button-bg-hover: #0369a1;
+  --on-button: #ffffff;
   --ocean: linear-gradient(135deg, #1d4ed8, #0ea5e9, #14b8a6);
-  --ocean-ink: linear-gradient(90deg, #1d4ed8, #0369a1, #0f766e);
-  --ocean-fill: linear-gradient(135deg, #1d4ed8, #0369a1, #0f766e);
-  --on-ocean: #ffffff;
-  --ocean-ink-terminal: linear-gradient(90deg, #60a5fa, #38bdf8, #2dd4bf);
   --focus: #0369a1;
   --terminal-bg: #0f172a;
   --terminal-border: rgba(15, 23, 42, 0.14);
   --terminal-text: #e0f2fe;
   --terminal-output: #94a3b8;
+  --terminal-accent: #38bdf8;
+  --terminal-note: #2dd4bf;
 
   color-scheme: light dark;
 }
@@ -46,12 +50,12 @@
     --text: #f4f4f5;
     --text-2: #d4d4d8;
     --text-3: #a1a1aa;
-    --accent: #7dd3fc;
-    --accent-hover: #bae6fd;
-    --ocean-ink: linear-gradient(90deg, #60a5fa, #38bdf8, #2dd4bf);
-    --ocean-fill: linear-gradient(135deg, #60a5fa, #0ea5e9, #14b8a6);
-    --on-ocean: #09090b;
-    --focus: #0ea5e9;
+    --accent: #60a5fa;
+    --accent-hover: #38bdf8;
+    --button-bg: #60a5fa;
+    --button-bg-hover: #38bdf8;
+    --on-button: #09090b;
+    --focus: #38bdf8;
     --terminal-border: rgba(255, 255, 255, 0.14);
   }
 }
@@ -79,14 +83,14 @@ body {
   line-height: 1.6;
 }
 
-/* Links underline with the ocean ink, drawn as a background so it can be
-   a gradient. A link laid out as a 44px flex box sets --underline-y to sit
+/* Links underline in their own solid colour, drawn as a background so
+   its position and thickness can change. A link laid out as a 44px flex box sets --underline-y to sit
    the line under its text; one that shows no line at rest sets
    --underline-rest to 0 width. */
 a {
   color: var(--accent);
   text-decoration: none;
-  background-image: var(--ocean-ink);
+  background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
   background-origin: content-box;
   background-position: 0 var(--underline-y, 100%);
@@ -132,14 +136,20 @@ h3 {
   line-height: 1.15;
   letter-spacing: 0;
   margin: 0;
+  text-wrap: balance;
 }
 
+/* Large headings set a little tighter, as system fonts are spaced for
+   body sizes. */
 h1 {
   font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 
 h2 {
   font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+  letter-spacing: -0.015em;
 }
 
 h3 {
@@ -148,6 +158,34 @@ h3 {
 
 p {
   margin: 0;
+  text-wrap: pretty;
+}
+
+/* The first tab stop: hidden until it takes focus. */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--bg);
+  background-image: none;
+  font-weight: 650;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
 }
 
 .visually-hidden {

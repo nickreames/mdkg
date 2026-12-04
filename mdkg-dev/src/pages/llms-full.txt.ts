@@ -3,14 +3,15 @@ export const prerender = true;
 import { harnesses, install, links, otherInstalls } from "../data/site.mjs";
 
 // Wording follows mdkg's README.md, docs/concepts.md, docs/connect.md and
-// docs/security.md at v0.7.5. Every statement has a row in ../../CLAIMS.md.
+// docs/security.md at v0.7.5, updated to 0.7.6 where they changed (the quick
+// start, the MCP actor). Every statement has a row in ../../CLAIMS.md.
 export function GET() {
   const body = [
     "# mdkg agent primer",
     "",
     "> Shared memory and traffic control for coding agents.",
     "",
-    "mdkg keeps your project's goals and decisions as Markdown in Git, and lets Claude Code, Codex, OpenCode and the people beside them see who is working on what, so two of them don't take the same work. Pre-1.0 · macOS and Linux · MIT. mdkg.dev is one page; the docs are at " + links.docs,
+    "mdkg keeps your project's goals and decisions as Markdown in Git, and lets Claude Code, Codex, OpenCode, Antigravity (agy) and the people beside them see who is working on what, so two of them don't take the same work. Pre-1.0 · macOS and Linux · MIT. The docs are at " + links.docs,
     "",
     "## What it keeps",
     "",
@@ -37,13 +38,13 @@ export function GET() {
     "## Install",
     "",
     `- Homebrew: ${install.command}`,
-    ...otherInstalls.map((item) => `- ${item.channel}: ${item.command}`),
+    ...otherInstalls.map((item) => `- ${item.channel}: ${item.command}${item.note ? ` (${item.note})` : ""}`),
     "- mdkg needs Git 2.41 or later. Windows isn't supported yet; use WSL.",
     `- Platforms, checksums and prerequisites: ${links.docsInstall}`,
     "",
     "## Quick start",
     "",
-    "In a Git repository on main with at least one commit and no .mdkg/ yet (on another branch, first run git config mdkg.mainRef <branch>), start the graph once:",
+    "Start on the branch where completed work should land. If that branch is named something other than main, set git config mdkg.mainRef <branch-name>. In a Git repository with at least one commit and no .mdkg/ yet, start the graph once:",
     "",
     "    mdkg init --work local",
     "    git add -- .mdkg/",
@@ -52,7 +53,7 @@ export function GET() {
     "Then make a task, claim it, do it and finish it. These lines are safe to run again: --request-id makes a rerun find the same task.",
     "",
     "    printf '# Overview\\n\\nRun git --version.\\n' |",
-    "      mdkg new task \"Check the Git version\" --status todo --body-file - --request-id check-git",
+    "      mdkg new task \"Check the Git version\" --status backlog --body-file - --request-id check-git",
     "    mdkg claim \"Check the Git version\"",
     "    git --version",
     "    mdkg done \"Check the Git version\"",
@@ -64,7 +65,7 @@ export function GET() {
     "",
     "## Connect an agent",
     "",
-    "Claude Code, Codex and OpenCode are equals. Enable the files each harness reads, one line per harness:",
+    "Claude Code, Codex and OpenCode are equals, with built-in MCP, hook and skill projections; Antigravity (agy) connects through AGENTS.md, the shared .agents/skills mirror, and the CLI or a hand-registered mdkg mcp server. Enable the files your harness reads, one line per harness:",
     "",
     ...harnesses.map((harness) => `- ${harness.name}: ${harness.command}`),
     "",
@@ -72,7 +73,7 @@ export function GET() {
     "",
     "The AGENTS.md block and the mdkg-workflow skill ask every agent to start each turn with mdkg msg inbox, claim before any edit, and coordinate through mdkg mail rather than a harness's own task list or messaging.",
     "",
-    "The MCP config install writes starts mdkg mcp with no actor, so lease and mail tools refuse outside an agent worktree (one mdkg agents up runs, or one the .worktrees/<name> pattern names). Give each agent you run yourself its own actor name with --as (or set MDKG_ACTOR in the server's environment):",
+    "The MCP config install writes for Claude Code, Codex and OpenCode starts mdkg mcp with no actor, so lease and mail tools refuse unless the server resolves an actor from the checkout: a location the launcher saved for an agent, a committed agent definition whose cwd or worktree maps to it, or the .worktrees/<name> pattern (an agent worktree mdkg agents up runs). Give each of those agents you run yourself its own actor name: mdkg install --mcp-actor <name> writes MDKG_ACTOR into the generated mcp:claude, mcp:codex and mcp:opencode entries only, and later installs keep it. Install rewrites the command and its arguments, so a hand-edited --as there is replaced. For a hand-registered mdkg mcp server (such as Antigravity agy), set MDKG_ACTOR in the server environment or run mdkg --as <name> mcp. In a config you write by hand, --as names the actor:",
     "",
     "- Claude Code, .mcp.json: { \"mcpServers\": { \"mdkg\": { \"type\": \"stdio\", \"command\": \"mdkg\", \"args\": [\"--as\", \"my-agent\", \"mcp\"] } } }",
     "- Codex, .codex/config.toml (the project must be trusted):",
@@ -85,12 +86,12 @@ export function GET() {
     "",
     "## Interfaces",
     "",
-    "Each operation is written once. The CLI, the MCP server and the local HTTP API share one dispatcher, and an operation they share answers with the same JSON envelope (schema, ok, data, diagnostics); a program can link the kernel crate itself:",
+    "Each operation is written once. The CLI, the MCP server and the local HTTP API share one dispatcher, and a program can link the kernel crate itself. Shared operations use the same kernel rules, and each interface applies its own admission checks first. The CLI's --json and the HTTP API expose the JSON envelope (schema, ok, data, diagnostics); MCP wraps it in a tool result, and Rust returns a typed Report.",
     "",
-    "- CLI: mdkg <command>, with --json for the envelope.",
+    "- CLI: mdkg <command>; commands with a schema accept --json for the envelope.",
     "- MCP: the harness starts mdkg mcp over stdio; tools such as lease_claim.",
     "- HTTP: mdkg serve on a Unix socket (or loopback with a token), API v1 (a draft); e.g. POST /v1/leases with an Mdkg-Actor header is mdkg claim.",
-    "- Rust: the mdkg-api crate (Pre-1.0; a minor version may break it).",
+    "- Rust: the mdkg-api crate, published on crates.io with the binary (no stable API yet; a minor version may break it).",
     "",
     `Details: ${links.docsInterfaces}`,
     "",
@@ -122,6 +123,8 @@ export function GET() {
     `- Upgrading from 0.6: ${links.docsMigrate}`,
     `- Troubleshooting: ${links.docsTroubleshooting}`,
     `- Changelog: ${links.docsChangelog}`,
+    "- mdkg 0.7.6 release notes: https://mdkg.dev/announcements/0-7-6/",
+    "- mdkg 0.7.5 release notes: https://mdkg.dev/announcements/0-7-5/",
     `- Source: ${links.github}`,
     ""
   ].join("\n");

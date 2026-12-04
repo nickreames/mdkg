@@ -32,7 +32,16 @@ export const release = {
   license: "MIT"
 };
 
-// Every install channel, as mdkg's docs/install.md:7-14 gives them at v0.7.5.
+// Temporary: PyPI still serves 0.7.5 while every other channel serves 0.7.6.
+// Set to null once PyPI serves 0.7.6; every PyPI note below and in the 0.7.6
+// announcement reads this one constant. See CLAIMS.md ("PyPI lags").
+export const pypiLag = {
+  install: "PyPI is still on 0.7.5; 0.7.6 follows in a patch release.",
+  upgrade: "PyPI still serves 0.7.5; 0.7.6 follows in a patch release. Use another channel to upgrade now."
+};
+
+// Every install channel, as mdkg's docs/install.md:7-14 gives them at v0.7.5
+// (unchanged at 0.7.6).
 // `note` is trusted HTML written here (it holds <code> spans).
 export const installChannels = [
   { id: "homebrew", label: "Homebrew", command: "brew install mdkg-dev/tap/mdkg", note: "Needs Homebrew." },
@@ -49,7 +58,7 @@ export const installChannels = [
     id: "pypi",
     label: "PyPI",
     command: "pipx install mdkg",
-    note: "Or <code>uv tool install mdkg</code>. On Linux, the PyPI build comes without FIDO2 person keys."
+    note: `Or <code>uv tool install mdkg</code>. On Linux, the PyPI build comes without FIDO2 person keys.${pypiLag ? ` ${pypiLag.install}` : ""}`
   }
 ];
 
@@ -57,11 +66,21 @@ export const installChannels = [
 export const install = { command: installChannels[0].command };
 export const otherInstalls = installChannels.slice(1).map(({ label, command }) => ({
   channel: label === "Shell" ? "Shell (macOS, Linux)" : label,
-  command: label === "PyPI" ? `${command}, or uv tool install mdkg` : command
+  command: label === "PyPI" ? `${command}, or uv tool install mdkg` : command,
+  note: label === "PyPI" && pypiLag ? pypiLag.install : undefined
 }));
 
+// One row per harness. `note` (plain text) is for a harness that differs
+// from the others. The Antigravity command and note are mdkg's README.md
+// lines 116 and 107-109 at 0.7.6, word for word (the note without the
+// Markdown code marks). There is no mcp:agy or hooks:agy target.
 export const harnesses = [
   { name: "Claude Code", command: "mdkg install --enable agents-md,mcp:claude,skills:.claude/skills" },
   { name: "Codex", command: "mdkg install --enable agents-md,mcp:codex,skills:.agents/skills" },
-  { name: "OpenCode", command: "mdkg install --enable agents-md,mcp:opencode,skills:.agents/skills" }
+  { name: "OpenCode", command: "mdkg install --enable agents-md,mcp:opencode,skills:.agents/skills" },
+  {
+    name: "Antigravity",
+    command: "mdkg install --enable agents-md,skills:.agents/skills   # Antigravity (agy)",
+    note: "Antigravity (agy) connects through AGENTS.md, the shared .agents/skills mirror, and the CLI or a hand-registered mdkg mcp server."
+  }
 ];

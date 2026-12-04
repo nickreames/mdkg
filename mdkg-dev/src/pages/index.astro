@@ -7,7 +7,12 @@ import TerminalBlock from "../components/TerminalBlock.astro";
 import { harnesses, links, release } from "../data/site.mjs";
 
 const lead =
-  "mdkg keeps your project's goals and decisions as Markdown in Git, and lets Claude Code, Codex, OpenCode and the people beside them see who is working on what, so two of them don't take the same work.";
+  "mdkg keeps your project's goals and decisions as Markdown in Git, and lets Claude Code, Codex, OpenCode, Antigravity (agy) and the people beside them see who is working on what, so two of them don't take the same work.";
+
+// Search results cut a description near 160 characters; this one is the
+// lead, shortened, with the release label.
+const metaDescription =
+  "mdkg keeps a project's goals and decisions as Markdown in Git, and lets coding agents and people see who is working on what. Pre-1.0, macOS and Linux, MIT.";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -19,35 +24,45 @@ const structuredData = {
   license: "https://opensource.org/licenses/MIT",
   description: lead,
   url: "https://mdkg.dev",
+  softwareHelp: links.docs,
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   codeRepository: links.github
 };
 
 // The four interfaces (`who` is trusted HTML written here). Each example was run against a 0.7.5 build
-// (docs and cited source identical to v0.7.5); see CLAIMS.md.
+// (docs and cited source identical to v0.7.5); see CLAIMS.md. `shell: false`
+// marks an example that isn't a shell command: it shows no "$ " prompt.
 const interfaces = [
   {
     name: "CLI",
-    who: "For you, scripts and any agent with a shell. Add <code>--json</code> for the machine-readable envelope.",
-    example: "mdkg claim src/parser.rs --json"
+    who: "For you, scripts and any agent with a shell. Commands with a schema accept <code>--json</code> and print the machine-readable envelope.",
+    example: "mdkg claim src/parser.rs --json",
+    copyLabel: "CLI example"
   },
   {
     name: "MCP",
     who: "For coding agents: the harness starts <code>mdkg mcp</code> over standard input and output, and calls tools.",
-    example: '{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "lease_claim", "arguments": {"target": "src/parser.rs"}}}'
+    example: '{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "lease_claim", "arguments": {"target": "src/parser.rs"}}}',
+    copyLabel: "MCP request",
+    shell: false
   },
   {
     name: "HTTP",
-    who: "For local tools and services: <code>mdkg serve</code> answers API v1 (a draft) on a Unix socket, or on loopback with a token.",
-    example: "curl --unix-socket \"$SOCK\" -H 'Mdkg-Actor: ada' \\\n  -d '{\"target\": \"src/parser.rs\"}' http://localhost/v1/leases"
+    who: "For local tools and services: <code>mdkg serve</code> answers API v1 (a draft) on a Unix socket, or on loopback with a token. It prints the socket's path when it starts. Leave <code>mdkg serve</code> running; in another terminal, set <code>SOCK</code> to the path it printed, then run this command.",
+    example: "curl --unix-socket \"$SOCK\" -H 'Mdkg-Actor: ada' \\\n  -d '{\"target\": \"src/parser.rs\"}' http://localhost/v1/leases",
+    copyLabel: "HTTP example"
   },
   {
     name: "Rust",
-    who: "For programs that embed mdkg: the <code>mdkg-api</code> crate. Pre-1.0, with no stable API yet.",
-    example: "cargo add mdkg-api"
+    who: "For programs that embed mdkg: the <code>mdkg-api</code> crate, published on crates.io with the binary. It has no stable API yet: a minor version may break it.",
+    example: "cargo add mdkg-api",
+    copyLabel: "Rust crate"
   }
 ];
 
-// Real output, copied character for character from mdkg's README.md:27-32 at v0.7.5.
+// Real output, copied character for character from mdkg's README.md:27-32 at v0.7.5
+// (unchanged at 0.7.6).
 const transcript = [
   "$ mdkg --as ada claim src/parser.rs",
   "claimed src/parser.rs as ada until 2026-10-25T17:51:53Z (lease-1)",
@@ -60,8 +75,9 @@ const transcript = [
 
 <BaseLayout
   title="mdkg: shared memory and traffic control for coding agents"
-  description={lead}
+  description={metaDescription}
   structuredData={structuredData}
+  llmsAlternate
 >
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero-grid">
@@ -76,6 +92,7 @@ const transcript = [
           <ButtonLink href={links.docsQuickstart}>Run the quickstart</ButtonLink>
           <a class="text-link" href={links.docs}>Read the docs</a>
         </div>
+        <p class="outcome">The quickstart creates, claims and finishes your first task.</p>
         <p class="quiet">{release.status} · {release.platforms} · {release.license}</p>
       </div>
       <div class="hero-proof">
@@ -108,14 +125,14 @@ const transcript = [
   <section class="section" aria-labelledby="interfaces-title">
     <div class="container narrow">
       <h2 id="interfaces-title">One kernel, four interfaces.</h2>
-      <p class="body">Each operation is written once. The CLI, the MCP server and the local HTTP API share one dispatcher, and a program can link the kernel itself. A claim gets the same JSON answer, and the same refusal, whichever way it arrives.</p>
+      <p class="body">Each operation is written once. The CLI, the MCP server and the local HTTP API share one dispatcher, and a program can link the kernel itself. Shared operations use the same kernel rules, so a claim meets the same lease rules whichever way it arrives; each interface applies its own admission checks first. The CLI's <code>--json</code> and the HTTP API expose the JSON envelope, MCP wraps it in a tool result, and Rust returns a typed <code>Report</code>.</p>
       <dl class="interfaces">
         {interfaces.map((item) => (
           <div>
             <dt>{item.name}</dt>
             <dd>
               <p set:html={item.who} />
-              <pre class="example"><code>{item.example}</code></pre>
+              <CommandLine command={item.example} label={item.copyLabel} prompt={item.shell !== false} />
             </dd>
           </div>
         ))}
@@ -130,17 +147,20 @@ const transcript = [
 
   <section class="section" aria-labelledby="harness-title">
     <div class="container narrow">
-      <h2 id="harness-title">Claude Code, Codex and OpenCode are equals.</h2>
-      <p class="body">Enable the files each harness reads: an AGENTS.md block, its MCP config and a mirror of the project's skills.</p>
+      <h2 id="harness-title">Connect your coding agents.</h2>
+      <p class="body">One command enables the files a harness reads: an AGENTS.md block, its MCP config where mdkg writes one, and a mirror of the project's skills.</p>
       <ul class="harnesses">
         {harnesses.map((harness) => (
           <li>
             <span class="harness-name">{harness.name}</span>
-            <CommandLine command={harness.command} label={harness.name} />
+            <div class="harness-setup">
+              <CommandLine command={harness.command} label={harness.name} />
+              {harness.note && <p class="harness-note">{harness.note}</p>}
+            </div>
           </li>
         ))}
       </ul>
-      <p class="body">The MCP config these write starts <code>mdkg mcp</code> with no actor. For an agent you run yourself, outside an agent worktree that <code>mdkg agents up</code> or the worktree pattern names, give each one its own name: make the args <code>["--as", "my-agent", "mcp"]</code> (in OpenCode, the command <code>["mdkg", "--as", "my-agent", "mcp"]</code>), or set <code>MDKG_ACTOR</code>. Without one, lease and mail tools refuse.</p>
+      <p class="body">Each agent needs its own name. The MCP config the Claude Code, Codex and OpenCode commands write starts <code>mdkg mcp</code> without one, so the lease and mail tools refuse unless the server resolves an actor from the checkout: a location the launcher saved for an agent, a committed agent definition whose <code>cwd</code> or worktree maps to it, or the worktree pattern (an agent worktree <code>mdkg agents up</code> runs). For an agent you run yourself with one of those three, add <code>--mcp-actor my-agent</code> to its install command: it writes <code>MDKG_ACTOR</code> into the generated <code>mcp:claude</code>, <code>mcp:codex</code> and <code>mcp:opencode</code> entries only, and later installs keep it. Install rewrites the command and its arguments, so a <code>--as</code> edited into them by hand is replaced. For a hand-registered <code>mdkg mcp</code> server (such as Antigravity <code>agy</code>), set <code>MDKG_ACTOR</code> in the server environment or run <code>mdkg --as &lt;name&gt; mcp</code>.</p>
       <p class="body">Mail comes from other agents, so mdkg labels its bodies as untrusted data.</p>
       <p class="link-row">
         <a href={links.docsAgents}>Connect an agent</a>
@@ -203,11 +223,11 @@ const transcript = [
     font-size: 0.92rem;
   }
 
-  .small a {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    --underline-y: calc(50% + 0.8em);
+  /* "Install guide" and "How claims work" sit inside sentences, so they
+     keep the line's height (a 44px box here opens a gap between lines). */
+  .small a,
+  .caption a {
+    white-space: nowrap;
   }
 
   .actions {
@@ -225,6 +245,12 @@ const transcript = [
     font-weight: 650;
   }
 
+  .outcome {
+    margin-top: -8px;
+    color: var(--text-2);
+    font-size: 0.92rem;
+  }
+
   .quiet {
     color: var(--text-3);
     font-size: 0.92rem;
@@ -233,10 +259,6 @@ const transcript = [
   .caption {
     color: var(--text-3);
     font-size: 0.92rem;
-  }
-
-  .caption a {
-    white-space: nowrap;
   }
 
   .section {
@@ -280,21 +302,6 @@ const transcript = [
     margin: 0 0 8px;
   }
 
-  .example {
-    margin: 0;
-    padding: 10px 12px;
-    border-radius: 6px;
-    background: var(--surface-2);
-    overflow-x: auto;
-  }
-
-  .example code {
-    font-size: 0.82rem;
-    line-height: 1.55;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
   dt {
     font-weight: 700;
   }
@@ -322,6 +329,16 @@ const transcript = [
 
   .harness-name {
     font-weight: 700;
+  }
+
+  .harness-setup {
+    min-width: 0;
+  }
+
+  .harness-note {
+    margin: 6px 0 0;
+    color: var(--text-3);
+    font-size: 0.86rem;
   }
 
   .link-row {

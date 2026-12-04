@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
-// Smoke for mdkg.dev, the one-page marketing site in mdkg-dev/. It builds the
+// Smoke for mdkg.dev, the marketing site in mdkg-dev/ (the home page, a
+// not-found page and the release announcements). It builds the
 // site once per mdkg-dev profile the smoke manifest declares (the default
 // build last, so mdkg-dev/dist is left in its canonical state), checks the
 // robots policy of each, and checks the page, its redirects, metadata, social
@@ -42,10 +43,14 @@ const REDIRECTS = {
 // catches every other /demo/ path with /demo/:path*.
 const DEMO_STUBS = ["/demo/1", "/demo/1/output", "/demo/2", "/demo/2/output", "/demo/3", "/demo/3/output"];
 
+const ANNOUNCEMENTS = ["/announcements/0-7-6/", "/announcements/0-7-5/"];
+
 const HARNESSES = [
   { name: "Claude Code", mcp: "claude" },
   { name: "Codex", mcp: "codex" },
   { name: "OpenCode", mcp: "opencode" },
+  // mdkg writes no MCP config for Antigravity: its row must run exactly this.
+  { name: "Antigravity", mcp: null, command: "mdkg install --enable agents-md,skills:.agents/skills   # Antigravity (agy)" },
 ];
 
 const FORBIDDEN = [
@@ -149,6 +154,38 @@ function assertRobotsPolicy(dist, noindex, label) {
   }
 }
 
+// Every runnable block has a Copy button that starts hidden and copies
+// exactly the text shown, without the "$ " prompt. Every <pre> on the page
+// must be one of those blocks or sit in a recorded transcript (a
+// figure.terminal), so a block added without a Copy button fails here.
+function assertCopyControls(html, label) {
+  const commandLines = [...html.matchAll(/<span class="command"[^>]*>([\s\S]*?)<\/span><\/code><\/pre><button\b([^>]*)>/g)].map((match) => ({
+    command: textOf(match[1]),
+    button: match[2],
+  }));
+  const buttons = [...html.matchAll(/<button\b[^>]*>/g)].filter((match) => /class="copy"/.test(match[0]));
+  assert(commandLines.length > 0, `${label} has no command lines`);
+  assert(buttons.length === commandLines.length, `${label} has ${buttons.length} Copy buttons for ${commandLines.length} command lines`);
+  const labels = new Set();
+  for (const { command, button } of commandLines) {
+    assert(/\shidden(?=[\s>=]|$)/.test(button), `Copy button for "${command}" must start hidden`);
+    assert(attr(button, "data-copy") === command, `Copy button data-copy must equal its command "${command}", got "${attr(button, "data-copy")}"`);
+    assert(!/^\$\s/.test(command), `Copy must leave out the prompt: "${command}"`);
+    const name = attr(button, "aria-label");
+    assert(name, `Copy button for "${command}" missing an aria-label`);
+    assert(!labels.has(name), `${label} has two Copy buttons labelled "${name}"`);
+    labels.add(name);
+  }
+  const pres = [...html.matchAll(/<pre\b/g)].length;
+  const transcripts = [...html.matchAll(/<figure class="terminal"[\s\S]*?<\/figure>/g)];
+  const transcriptPres = transcripts.reduce((sum, match) => sum + [...match[0].matchAll(/<pre\b/g)].length, 0);
+  assert(
+    pres === commandLines.length + transcriptPres,
+    `${label} has ${pres} <pre> blocks but ${commandLines.length} with a Copy button and ${transcriptPres} in transcripts: every runnable block needs a Copy button`,
+  );
+  return commandLines;
+}
+
 function assertHomepage(dist) {
   const home = readText(path.join(dist, "index.html"));
   const label = "homepage";
@@ -215,21 +252,25 @@ function assertHomepage(dist) {
     assert(transcript.includes(expected), `${label} claim transcript missing ${expected}`);
   }
 
-  // Every command line: Copy starts hidden and copies exactly the command.
-  const commandLines = [...home.matchAll(/<span class="command"[^>]*>([\s\S]*?)<\/span><\/code><\/pre><button\b([^>]*)>/g)].map((match) => ({
-    command: textOf(match[1]),
-    button: match[2],
-  }));
-  const buttons = [...home.matchAll(/<button\b[^>]*>/g)].filter((match) => /class="copy"/.test(match[0]));
-  assert(commandLines.length > 0, `${label} has no command lines`);
-  assert(buttons.length === commandLines.length, `${label} has ${buttons.length} Copy buttons for ${commandLines.length} command lines`);
-  for (const { command, button } of commandLines) {
-    assert(/\shidden(?=[\s>=]|$)/.test(button), `Copy button for "${command}" must start hidden`);
-    assert(attr(button, "data-copy") === command, `Copy button data-copy must equal its command "${command}", got "${attr(button, "data-copy")}"`);
-    assert(attr(button, "aria-label"), `Copy button for "${command}" missing an aria-label`);
+  // Every runnable block: install channels, interface examples, harness rows.
+  const commandLines = assertCopyControls(home, label);
+  const copied = commandLines.map((line) => line.command);
+  for (const expected of ["mdkg claim src/parser.rs --json", "cargo add mdkg-api"]) {
+    assert(copied.includes(expected), `${label} interface example "${expected}" needs a Copy button`);
+  }
+  const mcpRequest = copied.find((command) => command.startsWith("{"));
+  assert(mcpRequest, `${label} MCP request needs a Copy button`);
+  assert(JSON.parse(mcpRequest).method === "tools/call", `${label} MCP request must copy as JSON`);
+  assert(copied.some((command) => command.startsWith("curl --unix-socket")), `${label} HTTP example needs a Copy button`);
+
+  // The footer links the release announcement.
+  const footer = home.match(/<footer\b[\s\S]*?<\/footer>/);
+  assert(footer, `${label} missing the footer`);
+  for (const route of ANNOUNCEMENTS) {
+    assert(footer[0].includes(`href="${route}"`), `${label} footer must link ${route}`);
   }
 
-  // The three harness rows.
+  // The harness rows.
   const rows = [...home.matchAll(/<span class="harness-name"[^>]*>([^<]+)<\/span>[\s\S]*?<button\b([^>]*)>/g)].map((match) => ({
     name: decode(match[1]).trim(),
     command: attr(match[2], "data-copy"),
@@ -239,9 +280,9 @@ function assertHomepage(dist) {
     `${label} harness rows must be ${HARNESSES.map((harness) => harness.name).join(", ")}; got ${rows.map((row) => row.name).join(", ")}`,
   );
   for (const [index, harness] of HARNESSES.entries()) {
-    const expected = `mdkg install --enable agents-md,mcp:${harness.mcp}`;
+    const expected = harness.mcp ? `mdkg install --enable agents-md,mcp:${harness.mcp}` : harness.command;
     assert(
-      rows[index].command === expected || rows[index].command.startsWith(`${expected},`),
+      rows[index].command === expected || (harness.mcp && rows[index].command.startsWith(`${expected},`)),
       `${harness.name} row must run ${expected}; got ${rows[index].command}`,
     );
   }
@@ -256,6 +297,38 @@ function assertHomepage(dist) {
   for (const match of home.matchAll(/<img\b[^>]*>/g)) {
     assert(attr(match[0], "alt") !== undefined, `${label} has an image without alt text`);
   }
+}
+
+function assertAnnouncements(dist) {
+  for (const route of ANNOUNCEMENTS) {
+    const file = path.join(dist, route.replace(/^\//, ""), "index.html");
+    assertExists(file);
+    const html = readText(file);
+    const label = `announcement ${route}`;
+    assert([...html.matchAll(/<h1\b/g)].length === 1, `${label} must render exactly one h1`);
+    assert(html.includes(`<link rel="canonical" href="${SITE}${route}">`), `${label} canonical must be ${SITE}${route}`);
+    assert(oneMeta(html, "property", "og:type", label) === "article", `${label} og:type must be article`);
+    const copied = assertCopyControls(html, label).map((line) => line.command);
+    for (const expected of ["mdkg --version", "mdkg install", "mdkg doctor"]) {
+      assert(copied.includes(expected), `${label} upgrade command "${expected}" needs a Copy button`);
+    }
+  }
+}
+
+// The not-found page: never indexed, and it leads home and to the docs.
+function assertNotFound(dist) {
+  const file = path.join(dist, "404.html");
+  assertExists(file);
+  const html = readText(file);
+  const label = "404.html";
+  assert(oneMeta(html, "name", "robots", label) === "noindex, nofollow", `${label} must be noindex, nofollow`);
+  assert([...html.matchAll(/<h1\b/g)].length === 1, `${label} must render exactly one h1`);
+  const main = html.match(/<main\b[\s\S]*?<\/main>/);
+  assert(main, `${label} missing <main>`);
+  const hrefs = [...main[0].matchAll(/<a\b[^>]*>/g)].map((match) => attr(match[0], "href"));
+  assert(hrefs.includes("/"), `${label} must link to the home page`);
+  assert(hrefs.includes(`${DOCS}/`), `${label} must link to the docs`);
+  assert(!/rel="alternate"/.test(html), `${label} must not advertise an alternate version`);
 }
 
 function assertRedirects(dist) {
@@ -282,20 +355,27 @@ function assertRedirects(dist) {
   );
   assert(vercel.redirects.every((entry) => entry.permanent === true), "every vercel.json redirect must be permanent");
 
-  // The site is one page: every other HTML file is a redirect stub or a
-  // release announcement.
+  // Besides the home page, every HTML file is a redirect stub, the
+  // not-found page (exactly 404.html) or a release announcement.
   const stubs = new Set([...Object.keys(REDIRECTS), ...DEMO_STUBS].map((route) => stubPath(dist, route)));
   for (const file of walkFiles(dist).filter((item) => item.endsWith(".html"))) {
     const rel = path.relative(dist, file).split(path.sep).join("/");
-    if (rel === "index.html" || stubs.has(file)) continue;
-    assert(/^announcements\/[^/]+\/index\.html$/.test(rel), `unexpected page ${rel}: mdkg.dev is one page plus redirect stubs`);
+    if (rel === "index.html" || rel === "404.html" || stubs.has(file)) continue;
+    assert(
+      /^announcements\/[^/]+\/index\.html$/.test(rel),
+      `unexpected page ${rel}: mdkg.dev is the home page, 404.html, announcements and redirect stubs`,
+    );
   }
 }
 
 function assertSitemapLlmsAndCard(dist) {
   const sitemap = readText(path.join(dist, "sitemap.xml"));
   const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1]);
-  assert(JSON.stringify(locs) === JSON.stringify([`${SITE}/`]), `sitemap.xml must list only ${SITE}/, got ${locs.join(", ")}`);
+  const expectedLocs = [`${SITE}/`, ...ANNOUNCEMENTS.map((route) => `${SITE}${route}`)];
+  assert(
+    JSON.stringify(locs) === JSON.stringify(expectedLocs),
+    `sitemap.xml must list ${expectedLocs.join(", ")}; got ${locs.join(", ")}`,
+  );
   assert(!sitemap.includes("vercel.app"), "sitemap must not name preview deployments");
 
   for (const name of ["llms.txt", "llms-full.txt"]) {
@@ -349,6 +429,8 @@ async function main() {
   // mdkg-dev/dist now holds the default build.
   assertHomepage(dist);
   assertRedirects(dist);
+  assertNotFound(dist);
+  assertAnnouncements(dist);
   assertSitemapLlmsAndCard(dist);
   assertForbiddenText(dist);
   assertNoHighRiskMarkers([path.join(repoRoot, "mdkg-dev", "src"), path.join(repoRoot, "mdkg-dev", "public"), dist]);

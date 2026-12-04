@@ -41,7 +41,9 @@
     white-space: pre;
   }
   .out { color: #94a3b8; }
-  .hl { background: linear-gradient(90deg, #60a5fa, #38bdf8, #2dd4bf); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* Solid steps of the dark ramp: sky for the diagnostic code, teal for the holder. */
+  .hl { color: #38bdf8; }
+  .who { color: #2dd4bf; }
   .foot {
     margin-top: 26px;
     display: flex;
@@ -57,7 +59,7 @@
   <h1>Shared memory and traffic control for coding agents.</h1>
   <div class="term">$ mdkg --as bob claim src/parser.rs
 <span class="out">src/parser.rs: error <span class="hl">coord.lease_held</span>: src/parser.rs is held by another lease …</span>
-<span class="out">  holder: <span class="hl">ada</span></span></div>
+<span class="out">  holder: <span class="who">ada</span></span></div>
   <div class="foot"><b>mdkg.dev</b><span>Pre-1.0 · macOS and Linux · MIT</span></div>
 </body>
 </html>

@@ -77,21 +77,10 @@ const kind = (line: string) => (line.startsWith("$ ") ? "cmd" : line.startsWith(
     color: var(--terminal-output);
   }
 
-  /* Comments are the transcript's highlight: ocean-ink text, the box no
-     wider than its words so the whole ramp shows. */
+  /* Comments are the transcript's highlight: solid teal, the terminal's
+     third accent step. */
   .note {
-    width: fit-content;
-    max-width: 100%;
-    color: #5eead4;
-  }
-
-  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-    .note {
-      background: var(--ocean-ink-terminal);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
+    color: var(--terminal-note);
   }
 
   @media (forced-colors: active) {
@@ -100,7 +89,6 @@ const kind = (line: string) => (line.startsWith("$ ") ? "cmd" : line.startsWith(
     }
 
     .note {
-      background: none;
       color: CanvasText;
     }
   }

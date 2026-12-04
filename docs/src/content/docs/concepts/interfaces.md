@@ -1,6 +1,6 @@
 ---
 title: Interfaces
-description: One kernel behind four interfaces (the CLI, MCP, the local HTTP API and the Rust library), with the same claim made through each.
+description: One kernel behind four interfaces (the CLI, MCP, the local HTTP API and the Rust library), with the same claim made through the CLI, HTTP and MCP, and how to embed the kernel in Rust.
 ---
 
 mdkg implements each operation once: the kernel's in the `mdkg-api`
@@ -21,9 +21,10 @@ and a `Report` with the data and diagnostics.
 | HTTP | local tools and services | `mdkg serve`: a Unix socket, or loopback with a token | [The local API](/reference/local-api/), [API v1 (draft)](/reference/api-v1/) |
 | Rust | programs that embed mdkg's kernel | the `mdkg-api` crate | the crate's own API docs |
 
-The examples below make the same claim through each interface, in one
+The CLI, HTTP and MCP examples below make the same claim in one
 repository: Ada claims `src/parser.rs` with the CLI, then Bob tries to
-claim it over HTTP and over MCP, and is refused the same way.
+claim it over HTTP and over MCP, and is refused the same way. The Rust
+section explains how to embed the kernel.
 
 ## CLI
 

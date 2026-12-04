@@ -20,8 +20,8 @@
   --sl-color-gray-5: #3f3f46;
   --sl-color-gray-6: #27272a;
   --sl-color-black: #131316;
-  /* Link text: the shared accent (#7dd3fc), not accent-high. */
-  --sl-color-text-accent: #7dd3fc;
+  /* Link text: the dark ramp's AA-safe middle step, solid. */
+  --sl-color-text-accent: #38bdf8;
 
   --ocean: linear-gradient(135deg, #1d4ed8, #0ea5e9, #14b8a6);
   --ocean-ink: linear-gradient(90deg, #60a5fa, #38bdf8, #2dd4bf);
@@ -80,16 +80,18 @@ nav.sidebar a[aria-current="page"]:focus {
   background-image: var(--ocean-fill);
 }
 
-/* The current heading in "On this page": ocean-ink text, and the mobile
-   list's check mark. */
+/* The current heading in "On this page": solid accent text with an
+   ocean-ink underline, and the mobile list's check mark. The gradient is
+   decoration only, never text. */
 starlight-toc a[aria-current="true"],
 mobile-starlight-toc a[aria-current="true"] span {
   width: fit-content;
+  color: var(--sl-color-text-accent);
   background-image: var(--ocean-ink);
+  background-repeat: no-repeat;
   background-origin: content-box;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  background-position: 0 100%;
+  background-size: 100% 1px;
 }
 
 mobile-starlight-toc a[aria-current="true"]::after {

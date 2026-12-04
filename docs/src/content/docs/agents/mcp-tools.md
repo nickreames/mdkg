@@ -19,18 +19,28 @@ The server settles its actor once, when it starts:
 
 1. `--as <name>`: give the config's `args` as `["--as", "<name>", "mcp"]`;
 2. else `MDKG_ACTOR`, from the environment the config gives the server;
-3. else the agent whose worktree it starts in: one `mdkg agents up` runs,
-   or one the committed `orchestration.worktree` pattern names
-   (`.worktrees/<name>` by default).
+3. else an agent mapped to the checkout it starts in: a location the
+   launcher saved for a defined agent, or a committed agent definition
+   whose `cwd` or worktree is this checkout;
+4. else the worktree pattern's name (`.worktrees/<name>` by default),
+   but only when no explicit mapping names this checkout and that name
+   has no agent definition or saved state of its own; otherwise the
+   server has no actor.
 
 Unlike the CLI, it doesn't fall back to the worktree's folder name. With
 no actor, reads such as `show` and `list` still work, but every tool
 that acts as someone (leases, mail, acks), and some reads such as `next`,
-fail with `mcp.cli_failed`: "couldn't resolve an actor for this
-worktree". The config `mdkg install` writes names no actor, so for an
-agent you run yourself in any other checkout, add `--as` or `MDKG_ACTOR`
-to it. The server must restart to pick up a
-change.
+fail: with `mcp.no_actor` in 0.7.6, and with `mcp.cli_failed` ("couldn't
+resolve an actor for this worktree") in 0.7.5. In 0.7.6 the server
+reports the actor it resolved, and how, in its `initialize` instructions.
+
+A fresh entry that `mdkg install` writes names no actor unless you pass
+`--mcp-actor <name>` (0.7.6), which sets `MDKG_ACTOR` in each enabled MCP
+entry's environment. A later install without the flag keeps an
+`MDKG_ACTOR` already in the entry's environment. Install rewrites the
+command and arguments, so for an actor that lasts across installs, set
+`MDKG_ACTOR` there rather than `--as`. The server must restart to pick up
+a change.
 
 When the harness connects, the server's `initialize` answer carries
 instructions for the agent: mdkg is the project's system of record; each
@@ -198,5 +208,8 @@ ones it requires and their defaults are in its `inputSchema` in
 - `context_show` (read-only): The rulings and working practices in force: the pins of the project config's `context.session`.
 - `context_pin`: Pin a committed node into the session context, until a date or permanently.
 - `context_unpin`: Remove a pin from the session context.
+- `context_render`: Write AGENTS.md's session-context block, between the `mdkg:context` markers it already has, from the committed pins of `context.session`; with `check`, write nothing and fail when the block isn't the render (0.7.6).
 - `guard` (read-only): Check the repository's architecture rules against the baselines its `guard.toml` names.
+- `store_snapshot`: Write a standalone coordinator snapshot to a new local file (0.7.6).
+- `store_verify` (read-only): Check the integrity and recorded log head of a closed local snapshot file (0.7.6).
 

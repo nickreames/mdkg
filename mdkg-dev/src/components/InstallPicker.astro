@@ -2,7 +2,8 @@
 // The install channels as a row of choices, one command shown at a time.
 // Native radio buttons, so it needs no script and works by keyboard (arrow
 // keys move between channels). Without :has() support every command shows,
-// stacked. Commands and notes follow mdkg's docs/install.md:7-14 at v0.7.5.
+// stacked. Commands and notes follow mdkg's docs/install.md:7-14 at v0.7.5
+// (unchanged at 0.7.6).
 import CommandLine from "./CommandLine.astro";
 import { installChannels } from "../data/site.mjs";
 ---
@@ -64,12 +65,10 @@ import { installChannels } from "../data/site.mjs";
     color: var(--text);
   }
 
-  /* The chosen channel: an ocean-ink border (the fill clipped to the
-     padding box, the gradient showing through the transparent border). */
+  /* The chosen channel: a solid accent border on a raised surface. */
   input:checked + label {
-    background:
-      linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
-      var(--ocean-ink) border-box;
+    border-color: var(--accent);
+    background: var(--surface-2);
     color: var(--text);
   }
 

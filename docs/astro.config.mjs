@@ -100,7 +100,10 @@ export default defineConfig({
         },
         {
           label: "Upgrade",
-          items: [{ label: "Migrating from 0.6", slug: "upgrade/from-0-6" }],
+          items: [
+            { label: "Upgrading from 0.7.5", link: "/start-here/release-status/#upgrading-from-075" },
+            { label: "Migrating from 0.6", slug: "upgrade/from-0-6" },
+          ],
         },
         {
           label: "Reference",

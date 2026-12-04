@@ -36,7 +36,7 @@ and what it doesn't protect.
 
 ## Understand it
 
-- [Interfaces](/concepts/interfaces/): the CLI, MCP, the local HTTP API and the Rust library, one example each.
+- [Interfaces](/concepts/interfaces/): the CLI, MCP, the local HTTP API and the Rust library, and how to reach each.
 - [Two planes](/concepts/two-planes/): knowledge in Git, coordination in a local store.
 - [Ids and handles](/concepts/ids-and-handles/): how nodes are named and found.
 - [Claims, statuses and the log](/concepts/coordination/): who is editing what, and how work settles.

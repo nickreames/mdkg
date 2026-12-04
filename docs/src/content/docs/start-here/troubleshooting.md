@@ -41,7 +41,7 @@ committed, so a goal whose `scope_refs` names a local task points at
 something a fresh clone can't find; `validate` and `doctor` report it as an
 error. Remove the task from `scope_refs`, or use shared work
 (`mdkg init --work shared`) when goals should list their tasks. A known
-issue in 0.7.5; a fix is planned for 0.7.6.
+issue in 0.7.5.
 
 **`mdkg install --undo` leaves the graph worktree behind.** Undo puts back
 the files install changed, but not the `.gitignore` entry `/.worktrees/`,
@@ -51,8 +51,17 @@ remove them by hand, first check that `mdkg-graph` holds no graph commits
 `main` lacks (`git log main..mdkg-graph`), and merge any it does. Then run
 `git worktree remove .worktrees/graph` and `git branch -d mdkg-graph`
 (which refuses an unmerged branch), and delete the `/.worktrees/` line
-from `.gitignore`. A known issue in 0.7.5; a fix
-is planned for 0.7.6.
+from `.gitignore`. A known issue in 0.7.5. These steps name `mdkg-graph`,
+the branch 0.7.5 creates. From 0.7.6 on, new graphs default to
+`refs/heads/mdkg-sync`, while existing `mdkg-graph` graphs and a configured
+`mdkg.graph.ref` keep working. In a fresh clone, a graph branch is adopted
+through `mdkg install --setup <local|personal|professional>`; `--setup
+professional` also needs `--graph-remote <name>` when no graph remote is
+configured. It adopts `mdkg-sync` or `mdkg-graph` when only one is found
+(local branches, plus branches fetched from the graph remote for
+`personal` and `professional`), and stops until you set `mdkg.graph.ref`
+when both exist. A plain `mdkg install` keeps checkout mode ([Git and the
+graph ref](/concepts/git-and-the-graph-ref/#installing-a-setup)).
 
 ## Claims
 
@@ -82,9 +91,10 @@ upgraded store. Replace every mdkg binary that shares the store. A
 build from a source checkout upgrades an unmanaged store too, so keep
 source builds off stores an installed older mdkg still uses. To go back,
 `mdkg store snapshots` lists the copies and `mdkg store restore` brings
-one back; from 0.7.5 to 0.7.4, follow [Going back to
-0.7.4](#going-back-to-074). See the
-[changelog](/project/changelog/#upgrading-from-074).
+one back. From 0.7.6 to 0.7.5, follow [Going back to
+0.7.5](/start-here/release-status/#going-back-to-075); from 0.7.5 to 0.7.4,
+follow [Going back to 0.7.4](#going-back-to-074). See the
+[changelog](/project/changelog/).
 
 **mdkg 0.6 refuses the graph.** After `mdkg migrate`, 0.6.x refuses a
 migrated graph rather than misread it. Upgrade every machine, CI job and
@@ -147,17 +157,20 @@ in the working tree.
 
 ## Agents
 
-**An MCP tool fails with `mcp.cli_failed`: "couldn't resolve an actor for
-this worktree".** `mdkg mcp` has no folder-name fallback: outside an
-agent's worktree it needs an actor for lease and mail tools. Put
-`--as <name>` before `mcp` in the server's command, or set `MDKG_ACTOR` in
-its environment, then restart it. See [who the server acts
+**An MCP tool fails with `mcp.no_actor` (0.7.6) or `mcp.cli_failed`:
+"couldn't resolve an actor for this worktree" (0.7.5).** `mdkg mcp` has no
+folder-name fallback: outside an agent's worktree it needs an actor for
+lease and mail tools. Put `--as <name>` before `mcp` in the server's
+command, or set `MDKG_ACTOR` in its environment, then restart it. In 0.7.6,
+`mdkg install --mcp-actor <name>` writes `MDKG_ACTOR` into the MCP configs
+it generates. See [who the server acts
 as](/agents/mcp-tools/#who-the-server-acts-as). A known issue in 0.7.5.
 
-**A strict read drops another process's locks.** A strict read of a
-coordination store that another process is writing can drop that
-process's SQLite locks. Only a host's wave-receipt dry run reaches it. A
-known issue in 0.7.5; a fix is planned for 0.7.6.
+**A strict read drops its own process's locks.** A host's wave-receipt
+dry run that strictly reads a coordination store its process already has
+open can drop that process's SQLite locks, and another process can then
+checkpoint the store while the host still uses it. Run the dry run in a
+fresh process with no connection to that store. A known issue in 0.7.5.
 
 Each of these has its full answer in
 [Troubleshooting and limits](/agents/running/troubleshooting/).

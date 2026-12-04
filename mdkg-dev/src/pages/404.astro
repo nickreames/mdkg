@@ -1,0 +1,49 @@
+---
+// Served for any path with no page or redirect. Not indexed.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ButtonLink from "../components/ButtonLink.astro";
+import { links } from "../data/site.mjs";
+---
+
+<BaseLayout title="Page not found · mdkg" description="This page doesn't exist on mdkg.dev." noindex>
+  <section class="container missing" aria-labelledby="missing-title">
+    <h1 id="missing-title">Page not found.</h1>
+    <p>This address has no page. Guides, the command reference and the changelog are in the docs.</p>
+    <div class="actions">
+      <ButtonLink href="/">Go to the home page</ButtonLink>
+      <a href={links.docs}>Read the docs</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .missing {
+    display: grid;
+    gap: 20px;
+    padding: 72px 0 96px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+
+  p {
+    max-width: 60ch;
+    color: var(--text-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 24px;
+  }
+
+  .actions > a:not(.button) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    --underline-y: calc(50% + 0.8em);
+    font-weight: 650;
+  }
+</style>

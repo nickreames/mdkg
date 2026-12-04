@@ -165,53 +165,20 @@ const SITE_NOTES = [
     heading: "Projections",
     at: "end",
     lines: [
-      ":::note[A config without `projections`]",
-      "In 0.7.5, a plain `mdkg install` warns `install.legacy_projections` when",
-      "`.mdkg/config.json` has no `projections` key: it still writes the legacy",
-      "list, and in 0.7.6 a config without the key lists none of them. To keep",
-      "the list you want, set the key, with `[]` for none:",
+      ":::note[Antigravity]",
+      "Antigravity (`agy`) connects through `AGENTS.md`, the shared",
+      "`.agents/skills` mirror, and the CLI or a hand-registered `mdkg mcp`",
+      "server:",
       "",
       "```sh",
-      "mdkg config set projections '[\"agents-md\",\"mcp:claude\"]'",
-      "```",
-      ":::"
-    ]
-  },
-  {
-    page: "agents/connect",
-    heading: "By hand",
-    at: "end",
-    lines: [
-      ":::note[Give the server an actor]",
-      "The configs above, like the ones `mdkg install --enable mcp:<harness>`",
-      "writes, start `mdkg mcp` with no actor. Outside an agent's worktree (one",
-      "`mdkg agents up` runs, or one the `.worktrees/<name>` pattern names), its",
-      "lease and mail tools and some reads, such as `next`, then refuse with",
-      "`mcp.cli_failed` (\"couldn't resolve an actor for this worktree\").",
-      "Give each agent you run yourself its own name, before `mcp`. Claude",
-      "Code, in `.mcp.json`:",
-      "",
-      "```json",
-      "{ \"mcpServers\": { \"mdkg\": { \"type\": \"stdio\", \"command\": \"mdkg\", \"args\": [\"--as\", \"my-agent\", \"mcp\"] } } }",
+      "mdkg install --enable agents-md,skills:.agents/skills   # Antigravity (agy)",
       "```",
       "",
-      "Codex, in `.codex/config.toml`:",
-      "",
-      "```toml",
-      "[mcp_servers.mdkg]",
-      "command = \"mdkg\"",
-      "args = [\"--as\", \"my-agent\", \"mcp\"]",
-      "```",
-      "",
-      "OpenCode, in `opencode.json`:",
-      "",
-      "```json",
-      "{ \"mcp\": { \"mdkg\": { \"type\": \"local\", \"command\": [\"mdkg\", \"--as\", \"my-agent\", \"mcp\"], \"enabled\": true } } }",
-      "```",
-      "",
-      "Or set `MDKG_ACTOR` in the server's environment. The name can't be a",
-      "`human:` mailbox, and a running server keeps its actor until it",
-      "restarts. See [who the server acts as](/agents/mcp-tools/#who-the-server-acts-as).",
+      "To set an explicit MCP actor identity, pass `--mcp-actor <name>` to",
+      "`mdkg install` to write `MDKG_ACTOR` into generated `mcp:claude`,",
+      "`mcp:codex` and `mcp:opencode` entries. For a hand-registered `mdkg mcp`",
+      "server (such as Antigravity `agy`), set `MDKG_ACTOR` in the server",
+      "environment or run `mdkg --as <name> mcp`.",
       ":::"
     ]
   },
@@ -251,6 +218,45 @@ const SITE_NOTES = [
     ]
   }
 ];
+
+// Corrections this site makes to generated pages, where mdkg's docs at the
+// synced commit say something the released binary doesn't do. Each replaces
+// `from` (exact text of the rendered page, which must occur exactly once)
+// with `to`, so a source change fails the sync instead of stranding a fix.
+// Fix the source too; drop the entry once a sync carries the fix.
+// docs/HANDWRITTEN.md traces each one.
+// Every 0.7.5 entry, and the three this site added for 0.7.6, are fixed in
+// mdkg's own docs at the final 0.7.6 commit. What remains: `--graph-remote`
+// is needed for the professional setup only when no graph remote is
+// configured (the setup keeps a configured one).
+const SITE_FIXES = [
+  // Temporary: PyPI lags the 0.7.6 release. Drop this entry once PyPI
+  // serves 0.7.6 (docs/HANDWRITTEN.md, site fixes).
+  {
+    page: "start-here/install",
+    from: "| PyPI | `pipx install mdkg`, or `uv tool install mdkg` (on Linux, without FIDO2 person keys) |",
+    to: "| PyPI | `pipx install mdkg`, or `uv tool install mdkg` (on Linux, without FIDO2 person keys). PyPI is still on 0.7.5; 0.7.6 follows in a patch release. |"
+  },
+  {
+    page: "agents/definitions",
+    from: "(with\n`--graph-remote <name>` for `professional`) adopts",
+    to: "(with\n`--graph-remote <name>` for `professional` when no graph remote is\nconfigured) adopts"
+  },
+  {
+    page: "reference/format",
+    from: "(with `--graph-remote <name>` for\n`professional`) adopts",
+    to: "(with `--graph-remote <name>` for\n`professional` when no graph remote is configured) adopts"
+  }
+];
+
+function applyFixes(out, text) {
+  for (const fix of SITE_FIXES.filter((candidate) => candidate.page === out)) {
+    const count = text.split(fix.from).length - 1;
+    if (count !== 1) throw new Error(`site fix: ${out} has ${count} copies of ${JSON.stringify(fix.from.slice(0, 60))}, not 1`);
+    text = text.replace(fix.from, () => fix.to);
+  }
+  return text;
+}
 
 // Place SITE_NOTES into the built pages, as literal lines.
 function placeNotes(pages) {
@@ -603,7 +609,10 @@ const args = parseArgs(process.argv.slice(2));
 const sourceRoot = resolve(args.source);
 const commit = execFileSync("git", ["-C", sourceRoot, "rev-parse", "--short=12", "HEAD"], { encoding: "utf8" }).trim();
 const maps = buildPages(sourceRoot);
-const wanted = new Map(maps.pages.map((page) => [join(contentRoot, `${page.out}.md`), render(page, maps, commit)]));
+for (const fix of SITE_FIXES) {
+  if (!maps.pages.some((page) => page.out === fix.page)) throw new Error(`site fix: no page ${fix.page}`);
+}
+const wanted = new Map(maps.pages.map((page) => [join(contentRoot, `${page.out}.md`), applyFixes(page.out, render(page, maps, commit))]));
 
 let changed = 0;
 for (const [path, text] of wanted) {

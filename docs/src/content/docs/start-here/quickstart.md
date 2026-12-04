@@ -5,9 +5,11 @@ description: Start a graph in a Git repository, then create, claim and finish on
 
 You need mdkg [installed](/start-here/install/).
 
-In a Git repository on `main` with at least one commit and no `.mdkg/`
-yet (on another branch, first run `git config mdkg.mainRef <branch>`),
-start the graph once:
+Start on the branch where completed work should land. If that branch is
+named something other than `main`, set
+`git config mdkg.mainRef <branch-name>`. In a Git repository on that
+branch, with at least one commit and no `.mdkg/` yet, start the graph
+once:
 
 ```sh
 mdkg init --work local
@@ -20,7 +22,7 @@ run again: `--request-id` makes a rerun find the same task.
 
 ```sh
 printf '# Overview\n\nRun git --version.\n' |
-  mdkg new task "Check the Git version" --status todo --body-file - --request-id check-git
+  mdkg new task "Check the Git version" --status backlog --body-file - --request-id check-git
 mdkg claim "Check the Git version"
 git --version
 mdkg done "Check the Git version"
@@ -42,7 +44,10 @@ mdkg show "Check the Git version"
   the config, the graph, the store, the skill mirrors, MCP, agents and
   hooks. Commit before `mdkg config show` or `mdkg entry`, which read the
   committed config.
-- **`mdkg new task`** creates a task, ready to work on (`todo`).
+- **`mdkg new task`** creates a task. `--status backlog` keeps this short
+  task out of the checks mdkg 0.7.6 makes on active tasks, which need
+  numbered requirements, `Out of scope` and `Done when` sections
+  ([upgrading from 0.7.5](/start-here/release-status/#upgrading-from-075)).
   `--body-file -` gives it a body from standard input, and
   `--request-id` makes a rerun find this task instead of making another.
 - **`mdkg claim`** takes a lease on the task, so no one else takes it. It

@@ -40,7 +40,7 @@ prints none.
 
 ### Projections and skills
 
-- **`projections`**: default `[]` after `mdkg init`. The files `mdkg install` writes. In 0.7.5 a config without the key still gets the legacy list, and `install` warns `install.legacy_projections`. See [Connect an agent](/agents/connect/#projections).
+- **`projections`**: default `[]` after `mdkg init`. The files `mdkg install` writes. In 0.7.5 and 0.7.6 a config without the key still gets the legacy list, and `install` warns `install.legacy_projections`. See [Connect an agent](/agents/connect/#projections).
 - **`customization.skill_mirrors.targets`**: default `.agents/skills`, `.claude/skills`. See [Connect an agent](/agents/connect/#skills).
 
 ### Leases, mail and reviews

@@ -2,21 +2,28 @@
 
 ## Direction
 
-mdkg.dev is one page. It says what mdkg is, shows it working, and sends
-the reader to the docs. Everything a reader does next (install, the
+mdkg.dev is a home page, a release announcement and a not-found page.
+The home page says what mdkg is, shows it working, and sends the reader
+to the docs. Everything a reader does next (install, the
 quickstart, connecting an agent, security, release status, upgrading) is
 on docs.mdkg.dev, and the old pages redirect there (`vercel.json`,
 `astro.config.mjs`).
 
-The page is four sections and a footer:
+The page is five sections and a footer:
 
-1. Hero: the H1, the lead, the Homebrew command, one button (Run the
-   quickstart), one text link (Read the docs) and the label
-   "Pre-1.0 · macOS and Linux · MIT". Beside it, the hero artefact.
+1. Hero: the H1, the lead, the install picker (every channel, one command
+   shown at a time), one button (Run the quickstart), one text link (Read
+   the docs), one line saying what the quickstart does, and the label "Pre-1.0 · macOS and Linux · MIT". Beside it,
+   the hero artefact.
 2. Decisions in Git, traffic in a local store: a two-row definition list.
-3. Claude Code, Codex and OpenCode as equals: three parallel rows, one
+3. One kernel, four interfaces: CLI, MCP, HTTP and Rust, one row and one
+   example with a Copy button each. No interface is featured.
+4. Claude Code, Codex and OpenCode as equals: three parallel rows, one
    command each. No harness is featured.
-4. Limits: a quiet band with links to the docs.
+5. Limits: a quiet band with links to the docs.
+
+`/404` is a short not-found page (not indexed) that points home and to
+the docs.
 
 ## The hero artefact
 
@@ -28,7 +35,7 @@ architecture diagram.
 
 ## Rules
 
-- One H1. It is at most 4rem on desktop and about 2.25rem on a 320 to
+- One H1 per page. It is at most 4rem on desktop and about 2.25rem on a 320 to
   390px phone. No viewport-unit heading sizes beyond that clamp.
 - Prose with one artefact per section. No card grids, no eyebrow badges,
   no shadows.
@@ -38,10 +45,24 @@ architecture diagram.
 - Commands and transcripts wrap with a hanging indent (`white-space:
   pre-wrap; overflow-wrap: anywhere; padding-left: 2ch; text-indent:
   -2ch`). They never scroll sideways or clip.
-- Every link opens in the same tab, docs and GitHub included. Every link
-  and button has a tap target at least 44px tall.
-- No gradient on any surface that carries text. The primary button is
-  solid `--button-bg` with white text.
+- Every link opens in the same tab, docs and GitHub included. Every
+  button and stand-alone link has a tap target at least 44px tall; a link
+  inside a sentence keeps the line's height.
+- The exact ocean gradient (`--ocean`) is decoration only (the terminal's
+  dot). Where an accent carries text, a fill or a state it is one solid,
+  AA-safe step of the same ramp: light `#1d4ed8 > #0369a1 > #0f766e`,
+  dark `#60a5fa > #38bdf8 > #2dd4bf`. Links are the first step and the
+  second on hover; the primary button is filled with the first step and
+  the second on hover; the chosen install channel has a solid first-step
+  border; on the always-dark terminal a Copy state is solid sky and a
+  comment solid teal. A link's underline is solid, in the link's own
+  colour.
+- Every runnable block has a Copy button (`CommandLine`): install
+  channels, interface examples, harness rows and the announcement's
+  commands. Copy leaves out the `$ ` prompt; the MCP request shows none
+  and copies as JSON. Recorded transcripts (`TerminalBlock`) have none.
+- Headings balance their lines (`text-wrap: balance`); the H1 and H2 are
+  set slightly tighter than body text.
 - Public text never names other products of the author, and says
   "Pre-1.0" for the release status.
 
@@ -55,8 +76,9 @@ Shared with docs.mdkg.dev; `src/styles/global.css` holds them.
   colour.
 - Colours: `--bg`, `--surface`, `--surface-2`, `--border`, `--text`,
   `--text-2`, `--text-3`, `--accent`, `--accent-hover`, `--button-bg`,
-  `--button-bg-hover`, `--accent-2` (teal, decorative only) and the
-  terminal set. Each has a light and a dark value.
+  `--button-bg-hover`, `--on-button`, `--focus`, `--ocean` and the
+  terminal set (with `--terminal-accent` and `--terminal-note`). Each has a light and a
+  dark value, except the terminal, which is always dark.
 - Theme: Auto. Dark values apply under `prefers-color-scheme: dark`;
   `color-scheme: light dark` and two `theme-color` metas follow it. There
   is no theme switch on this site (the docs keep Starlight's).
@@ -66,7 +88,7 @@ Shared with docs.mdkg.dev; `src/styles/global.css` holds them.
 The page reads completely without JavaScript. Its one script is in
 `CommandLine.astro`: it un-hides each Copy button, copies the exact
 command (without the `$ ` prompt) with `navigator.clipboard.writeText`,
-and shows "Copied" for about 1.5 seconds through an `aria-live="polite"`
+and shows "Copied" for about 2 seconds through an `aria-live="polite"`
 region. No other script and no dependencies.
 
 ## Social card
@@ -74,20 +96,26 @@ region. No other script and no dependencies.
 `public/social-card.png` (1200x630) is the `og:image` and `twitter:image`
 for mdkg.dev and docs.mdkg.dev. Its source is `social-card/card.html`: the
 wordmark, the hero line and the refused claim from the transcript, on the
-dark tokens. Run `node social-card/render.mjs` (local headless Chrome) to
+dark tokens, with the diagnostic code in solid sky and the holder in
+solid teal. Run `node social-card/render.mjs` (local headless Chrome) to
 render it again when the hero line, the transcript or the tokens change.
 
 ## Components
 
 - `NavBar`: wordmark, then Quickstart, Docs, GitHub.
 - `ButtonLink`: the one solid button.
-- `CommandLine`: one command with a Copy button.
+- `InstallPicker`: the install channels as radio buttons, one command
+  shown at a time; no script.
+- `CommandLine`: one runnable block with a Copy button (`prompt={false}`
+  for text that isn't a shell command).
 - `TerminalBlock`: a titled transcript.
-- `Footer`: "mdkg · MIT" and links to the docs and GitHub.
+- `Footer`: "mdkg · MIT" and links to the docs, GitHub and the 0.7.5
+  release notes.
 
 ## Accessibility
 
-- Semantic landmarks and headings; one H1.
+- Semantic landmarks and headings; one H1. A "Skip to content" link is
+  the first tab stop.
 - Visible focus rings on every link and button.
 - Text contrast at least 4.5:1 in both themes; captions use `--text-3`.
 - No meaning carried by colour alone.
@@ -101,5 +129,5 @@ without evidence doesn't ship.
 
 ## Announcements
 
-`/announcements/0-7-5/` is the 0.7.5 announcement: indexable, but not
-linked from navigation and not in the sitemap.
+`/announcements/0-7-5/` is the 0.7.5 announcement: indexable, linked from
+the footer ("0.7.5 release notes") and listed in the sitemap.

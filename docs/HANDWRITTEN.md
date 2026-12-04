@@ -8,6 +8,27 @@ binary. The scratch runs below used the last release candidate's build
 ("candidate build"); every source file cited here is byte-identical at v0.7.5. Paths are relative to the
 mdkg repository. When the source changes, check these lines again.
 
+**0.7.6.** Claims added or changed for 0.7.6 trace to the public v0.7.6
+tag of mdkg (commit `506c68f00fdf`, written `v0.7.6 (506c68f00fdf):path:line`
+below). The generated pages are synced from that commit too
+(`src/content/docs/_sync.json`). Of the 0.7.6 claims, only the MCP tool
+list was checked against a 0.7.6 binary (`scripts/check-mcp-tools.mjs`).
+Rows not marked `v0.7.6` still trace to 0.7.5 as described here.
+
+On 2026-12-01 the published 0.7.5 binary (`cargo install mdkg --locked`,
+commit e02915a4) reran the checks that need a binary: the quickstart
+(twice), `init`'s files and merge driver, `config show`'s defaults,
+`config set --dry-run` for each key whose acceptance a page states, the
+three interface examples (CLI exit 5, HTTP 409, MCP `isError`), the
+severity gate, the troubleshooting messages and both 0.7.5 known issues
+it reproduces (`edge.private_target`, `install --undo` leftovers), and
+`scripts/check-mcp-tools.mjs` (109 tools, 53 read-only). Every command
+page's help blocks (192, plus `mdkg --help`) match the binary's `--help`
+byte for byte, trailing spaces aside, covering every command the
+binary's recursive public help listing advertises (193 help blocks in
+all; hidden helpers such as `mdkg merge-driver` aren't listed there). Install channels: crates.io (`mdkg`, `mdkg-api`), npm,
+PyPI and the Homebrew tap all serve 0.7.5.
+
 ## index.md (Overview)
 
 | Claim | Source |
@@ -23,12 +44,12 @@ mdkg repository. When the source changes, check these lines again.
 
 | Claim | Source |
 |---|---|
-| Prerequisite sentence and the two command blocks (copied exactly); the second is safe to rerun | `README.md:54-74`; run twice in a scratch repository with the release-candidate build (claim succeeds, task ends `done`; the rerun finds the same task) |
+| Prerequisite sentence (start on the branch where completed work lands; `mdkg.mainRef` when it isn't `main`; reworded from the README so a feature branch isn't made the settlement branch) and the two command blocks (copied exactly); the second is safe to rerun | `README.md:54-74`; the `--status backlog` in the second block: `v0.7.6 (506c68f00fdf):README.md:70-71`; run twice in a scratch repository with the release-candidate build (claim succeeds, task ends `done`; the rerun finds the same task) |
 | `init` writes only inside `.mdkg/`: config, setup guide, one skill, a `.gitattributes` for the node merge driver; registers `merge.mdkg-node.driver` in Git config and says so | `mdkg init --work local` in a scratch repository: `find .mdkg -type f` lists `config.json`, `README.md`, `skills/mdkg-workflow/SKILL.md`, `.gitattributes`; `git config --get-regexp merge.` shows the driver; init's "note: merge driver" line |
 | `--work local` keeps tasks on this machine; `--work shared` commits them | `README.md:79-81` |
 | `doctor` checks the build, PATH, Git, config, graph, store, mirrors, MCP, agents, hooks | `mdkg doctor --help` ("Check this setup: build, PATH, git, config, graph, store, mirrors, MCP, agents, hooks") |
 | Commit before `config show` or `entry`, which read the committed config | `CHANGELOG.md:209-210`; `mdkg config show` before the first commit in a scratch repository (`graph.authority_invalid`: "committed graph config is missing") |
-| `new --status todo` is a lasting status | `mdkg new --help` (`--status`) |
+| `new --status backlog`; 0.7.6 checks active tasks (not `backlog`, `done`, `archived`) for numbered requirements, `Out of scope` and `Done when` | `v0.7.6 (506c68f00fdf):README.md:70-71`; `v0.7.6 (506c68f00fdf):CHANGELOG.md:33-36`; `v0.7.6 (506c68f00fdf):docs/concepts.md:233-235`. Not run with a 0.7.6 binary |
 | `--body-file -` gives the task a body from stdin; `--request-id` makes a rerun find the same task | `README.md:64-65`, `README.md:77-78`; `mdkg new --help` (`--body-file`, `--request-id`) |
 | `claim` takes a lease so no one else takes it; it refuses a task whose body is still the template's placeholders | `docs/concepts.md:244-245`; `README.md:77-79` |
 | `done` records the final state and releases the lease | `mdkg done --help`; `docs/concepts.md:329-330` |
@@ -39,25 +60,37 @@ mdkg repository. When the source changes, check these lines again.
 
 | Claim | Source |
 |---|---|
-| Pre-1.0; macOS and Linux | `README.md:9`; `docs/security.md:3` |
+| Pre-1.0; macOS and Linux; 0.7.6 is the current release | `v0.7.6 (506c68f00fdf):README.md:10`; `v0.7.6 (506c68f00fdf):CHANGELOG.md:3` |
 | `--json` envelope, diagnostic codes, exit codes for commands with a schema | `docs/api.md:423-425`; `README.md:85-86` |
 | `mdkg schema` lists schemas by name, `mdkg schema <command>` prints one, a subcommand by its dotted name; following commands print one per page; `msg watch --json` one API event per line | `mdkg schema` (167 names, `mdkg.list.v1` first), `mdkg schema msg.send` (exit 0), `mdkg schema "msg send"` (exit 1); `README.md:85-87`; `crates/mdkg-cli/src/msg/watch.rs:58` |
 | Format 0.7 frozen; a change a 0.7 reader can't read means a new version | `docs/format-0.7.md:3-4` |
 | Agent definitions, turn receipts, lease-authority protocol, MCP tools | `docs/api.md:424-426` |
-| Known issues: MCP actor, commit after `init`, strict read (a fix planned for 0.7.6; CHANGELOG says "Fixed in 0.7.6" of the unreleased version) | `CHANGELOG.md:201-210` |
-| Known issues: goal `scope_refs` and a local task; `install --undo` leftovers; fixes planned for 0.7.6 | see start-here/troubleshooting.md below. The five match the GitHub Release notes for v0.7.5 |
-| The changelog lists the first three | `CHANGELOG.md:201-210` |
-| Going back from 0.7.5 to 0.7.4 takes more than the store restore | see start-here/troubleshooting.md below (Going back to 0.7.4) |
 | Text output, transcripts, `<git common dir>/mdkg/` except the store are internal | `docs/api.md:426-429` |
 | API v1 is a draft; its schemas are marked draft | `docs/api.md:3-7`, `docs/api.md:431-437` |
 | `serve`: Unix socket for your user, or loopback with a bearer token; plain HTTP, no TLS, no remote listener | `docs/serve.md:3-6`; `docs/security.md:11-13` |
 | `mdkg-api` published on crates.io with the binary; no stable API, a minor version may break it | `docs/releasing.md:17`, `docs/releasing.md:334-336`; `crates/mdkg-api/Cargo.toml:4` ("Pre-1.0: a minor version may break it") |
 | Windows not supported; use WSL | `docs/install.md:24` |
-| Person keys not usable from the CLI yet | `docs/install.md:36-37` |
-| No TCP beyond loopback, TLS, signed requests, machine enrolment, remote clients | `docs/serve.md:238-242`; `docs/api.md:365-366` |
 | No shared ledger across clones | `docs/git-graph.md:915-919` |
 | Guard rails, not a sandbox | `docs/security.md:5` |
-| A store upgrade saves a copy first | `CHANGELOG.md:10-12`, `CHANGELOG.md:1016-1017` |
+| `mdkg person` commands for FIDO2 person keys planned for a later release | `v0.7.6 (506c68f00fdf):docs/install.md:40-41` |
+| Not built: TCP beyond loopback, TLS, signed requests, the remote CLI | `v0.7.6 (506c68f00fdf):docs/serve.md:238-246`; `v0.7.6 (506c68f00fdf):docs/api.md:378-379` |
+| New in 0.7.6: `machine join` checks `status` over a configured command transport; when `--peer` names an already enrolled hub peer, also that the hub attests the peer, the required features and the store schema; writes `machine.id` and `reach.<graph_id>` to machine-local config; commands and MCP tools route over `serve --stdio`; enrolment commands aren't built and refuse with `api.unsupported` | `v0.7.6 (506c68f00fdf):CHANGELOG.md:52-62`; `v0.7.6 (506c68f00fdf):docs/serve.md:242-246`; `v0.7.6 (506c68f00fdf):crates/mdkg-api/src/reach.rs:355-371` |
+| New in 0.7.6: fenced named mail watches | `v0.7.6 (506c68f00fdf):CHANGELOG.md:63-65` |
+| New in 0.7.6: `store snapshot`, `store verify` | `v0.7.6 (506c68f00fdf):CHANGELOG.md:66-68` |
+| New in 0.7.6: `handover` writes a checkpoint, `orient` assembles a start pack | `v0.7.6 (506c68f00fdf):CHANGELOG.md:69-71` |
+| New in 0.7.6: `mcp` reports its actor and how; `install --mcp-actor` | `v0.7.6 (506c68f00fdf):CHANGELOG.md:72-75`; `v0.7.6 (506c68f00fdf):docs/mcp-and-actors.md:3-10` |
+| New in 0.7.6: wake and mail hardening; public export scanner | `v0.7.6 (506c68f00fdf):CHANGELOG.md:82-94` |
+| Upgrading from 0.7.5, step 1: replace every binary sharing the store first; schema 7 to 8; earlier builds refuse schema 8 | `v0.7.6 (506c68f00fdf):CHANGELOG.md:16-28` |
+| Step 2: the first writable 0.7.6 open that may upgrade the store upgrades it: for an unmanaged store, the first command that opens the coordinator store for writing; a `coordination.store.managed` store only through its host's activation or `--allow-store-upgrade`; with `MDKG_REFUSE_STORE_UPGRADE` set to anything but empty or `0`, no process upgrades it, even with `--allow-store-upgrade`; the copy's name and numbered suffix; `doctor` shows `schema 8+msg5` | `v0.7.6 (506c68f00fdf):CHANGELOG.md:20-25`; `v0.7.6 (506c68f00fdf):docs/commands.md:102-106` (`--allow-store-upgrade`); `v0.7.6 (506c68f00fdf):crates/mdkg-coord-sqlite/src/store.rs:366`, `:539-560`, `:583-595` |
+| Step 3: new graphs default to `refs/heads/mdkg-sync`; `mdkg-graph` supported indefinitely; configured `mdkg.graph.ref` kept; in a fresh clone a branch is adopted through `install --setup <local|personal|professional>`; `--setup professional` also needs `--graph-remote <name>` when no graph remote is configured; adopts the one branch found (local branches, plus fetched from the graph remote for `personal` and `professional`); both: stops until `mdkg.graph.ref` is set; plain `install` keeps checkout mode | `v0.7.6 (506c68f00fdf):CHANGELOG.md:7-15`; `v0.7.6 (506c68f00fdf):docs/git-graph.md:33-35`, `:119-156`; `v0.7.6 (506c68f00fdf):crates/mdkg-api/src/setup.rs:327-334` (professional takes `--graph-remote` or the configured remote, else refuses); `v0.7.6 (506c68f00fdf):crates/mdkg-run/src/install/command.rs:78-87` |
+| Step 4: EARS checks on active tasks; `--emit-baseline <starting-commit>` prints the baseline for a full commit id, committed as `.mdkg/ears-baseline.json`; `--legacy` warns `legacy task:`; without a baseline `--legacy` refuses, without `--legacy` the baseline is ignored | `v0.7.6 (506c68f00fdf):CHANGELOG.md:33-42`; `v0.7.6 (506c68f00fdf):docs/concepts.md:233-240`; `v0.7.6 (506c68f00fdf):docs/commands.md:3991-3995` (`--emit-baseline <COMMIT>`: "Print the shrink-only EARS baseline for this full starting commit ID") |
+| Step 5: `skills add mdkg-workflow --replace`, then `install` (`--mcp-actor` if needed); `--replace` overwrites the skill file, re-apply local changes | `v0.7.6 (506c68f00fdf):CHANGELOG.md:43-48` |
+| Going back to 0.7.5: stop every process using the store; the restore drops writes made after the upgrade, such as mail received on 0.7.6 (stated before the restore command); with 0.7.6 `store snapshots`, then `store restore <snapshot>`; switch back to 0.7.5 before reopening the store | `v0.7.6 (506c68f00fdf):CHANGELOG.md:28-32`; GitHub Release v0.7.6 notes, lines 26-30 (the same text) |
+| Going back from 0.7.5 to 0.7.4 takes more than the store restore | see start-here/troubleshooting.md below (Going back to 0.7.4) |
+| Known issues in 0.7.5 (heading kept so the `#known-issues-in-075` anchor that mdkg.dev links to still works); the 0.7.6 changelog doesn't list them as fixed | `v0.7.6 (506c68f00fdf):CHANGELOG.md:3-104` (no entry for them) |
+| Known issues: MCP actor (and `install --mcp-actor` in 0.7.6), commit after `init`, strict read of a store its own process has open, run the dry run in a fresh process | `v0.7.6 (506c68f00fdf):CHANGELOG.md:304-315`; `v0.7.6 (506c68f00fdf):docs/mcp-and-actors.md:115-126` |
+| Known issues: goal `scope_refs` and a local task; `install --undo` leftovers ("the graph branch"); Troubleshooting describes these issues and available workarounds | see start-here/troubleshooting.md below. The five match the GitHub Release notes for v0.7.5 |
+| The changelog lists the first three | `v0.7.6 (506c68f00fdf):CHANGELOG.md:304-315` |
 
 ## start-here/troubleshooting.md
 
@@ -69,17 +102,19 @@ mdkg repository. When the source changes, check these lines again.
 | "work settles on `main`, which doesn't exist" and `git config mdkg.mainRef <branch>` | `mdkg doctor` on a `trunk` branch; `README.md:54-55` |
 | `init` on an existing graph: "already has graph …; nothing to do" | `mdkg init` run twice |
 | "committed graph config is missing" after `init`; commit `.mdkg/` and retry; a known issue | `CHANGELOG.md:209-210`; scratch: `config show` before the commit (exit 4, `graph.authority_invalid`), after it (ok) |
-| A goal's `scope_refs` naming a local task fails `validate` and `doctor` with `edge.private_target`; shared work avoids it | scratch, candidate build: default `init`, goal `scope_refs: [<local task>]`, committed, `validate` exit 2 with the quoted error and hint; `init --work shared` passes. Says "a fix is planned for 0.7.6": a plan for the next release, not a shipped fix. |
-| `install --undo` leaves the `/.worktrees/` `.gitignore` entry, `.worktrees/graph` and `mdkg-graph`; `--dry-run` doesn't mention `.gitignore`; the removal commands, checking `main..mdkg-graph` first and deleting with `-d` | `docs/git-graph.md:49-69` (the graph branch can hold commits main lacks); `git branch --help` (`-d` refuses an unmerged branch); scratch, candidate build: `install --enable agents-md` (dry run, then real), `install --undo`, then `git status`, `git worktree list`, `git branch`. Says "a fix is planned for 0.7.6": a plan for the next release, not a shipped fix. |
+| A goal's `scope_refs` naming a local task fails `validate` and `doctor` with `edge.private_target`; shared work avoids it | scratch, candidate build: default `init`, goal `scope_refs: [<local task>]`, committed, `validate` exit 2 with the quoted error and hint; `init --work shared` passes. Reproduced again with the published build. No target release is stated. |
+| `install --undo` leaves the `/.worktrees/` `.gitignore` entry, `.worktrees/graph` and `mdkg-graph`; `--dry-run` doesn't mention `.gitignore`; the removal commands, checking `main..mdkg-graph` first and deleting with `-d` | `docs/git-graph.md:49-69` (the graph branch can hold commits main lacks); `git branch --help` (`-d` refuses an unmerged branch); scratch, candidate build: `install --enable agents-md` (dry run, then real), `install --undo`, then `git status`, `git worktree list`, `git branch`. Reproduced again with the published build. No target release is stated. |
+| The steps name `mdkg-graph`, the branch 0.7.5 creates; from 0.7.6 new graphs default to `refs/heads/mdkg-sync`; existing `mdkg-graph` graphs and a configured `mdkg.graph.ref` keep working; the fresh-clone rule as in release-status step 3 | `v0.7.6 (506c68f00fdf):CHANGELOG.md:7-15`; `v0.7.6 (506c68f00fdf):docs/git-graph.md:33-35`, `:119-156`; `v0.7.6 (506c68f00fdf):crates/mdkg-api/src/setup.rs:327-334`; `v0.7.6 (506c68f00fdf):crates/mdkg-run/src/install/command.rs:78-87` |
 | `coord.lease_held`, exit 5, names the holder; pick other work or wait | `docs/concepts.md:253-273`; `README.md:30-35` |
 | Two hours unless renewed; `status` lists leases; `release <path>` gives one up | `docs/concepts.md:269-270`, `docs/concepts.md:256-259`, `docs/concepts.md:329` |
 | `coord.held_by_session`: only that session renews or releases | `docs/concepts.md:393-400` |
 | `claim.template_body`: placeholder Overview and Requirements; give a body with `--body-file` or replace the placeholders | `mdkg claim` on a task fresh from `mdkg new` (error text and hint); `README.md:77-79`; `mdkg new --help` (`--body-file`) |
 | Older builds refuse an upgraded store; replace every binary; source builds upgrade unmanaged stores; `store snapshots`, `store restore` | `CHANGELOG.md:10-34` |
+| From 0.7.6 to 0.7.5: the release-status steps | see start-here/release-status.md above |
 | Going back to 0.7.4: stop mdkg processes; restore this upgrade's copy with 0.7.5 and run nothing else with it; remove `merge.mdkg-node` and `.mdkg/.gitattributes`; switch builds; 0.7.4 `install` puts back its hooks; claim and commit; `validate` and `doctor` clean; not `install --undo`, and what it reverts | scratch, published builds: 0.7.4 (v0.7.4 `aarch64-apple-darwin` archive, sha256 checked against the release's `sha256.sum`) and 0.7.5 (e02915a4), with `init --work shared` and with default `init`, then `install --enable agents-md,hooks:git --hooks`, a finding, mail and leases; upgrade with 0.7.5 `install`; then each step (all exit 0): `store snapshots`, `store restore <copy>`, `git config --remove-section merge.mdkg-node`, `git rm .mdkg/.gitattributes` (or, with a file that already held `*.bin binary`, deleting mdkg's two lines and `git add`: the file then matches its pre-upgrade bytes), switch to 0.7.4, `install`, `claim .mdkg/.gitattributes`, `git commit`. After: `git status` empty, no `merge.*` config, hooks identical to 0.7.4's, `validate` ok, `doctor` 0 errors 0 warnings, nodes, entries, mail and leases as before the upgrade, post-upgrade mail gone. Without step 5's `install`, `doctor` warns the hooks differ and the commit is refused for an unclaimed file. `mdkg merge-driver` under 0.7.4: `unknown command`, exit 1. `install --undo` (leaves the store, so 0.7.4 still refuses it; reverts `AGENTS.md`, `.mdkg/config.json` and the hooks from earlier installs): the upgrade end-to-end run on the published Linux binaries; `CHANGELOG.md:10-20` (copy name, restore discards later writes) |
 | 0.6.x refuses a migrated graph; upgrade everything together | `docs/migrating-from-0.6.md:22-25` |
-| `mcp.cli_failed` "couldn't resolve an actor for this worktree"; no folder-name fallback; `--as` before `mcp` or `MDKG_ACTOR`, then restart; a known issue | `CHANGELOG.md:207-208`; `mdkg --help` (`--as`); scratch, candidate build: `tools/call lease_claim` with no actor (`mcp.cli_failed`), with `mdkg --as my-agent mcp` and with `MDKG_ACTOR` (resolved) |
-| A strict read can drop another process's locks; only a host's wave-receipt dry run; a fix planned for 0.7.6 | `CHANGELOG.md:203-206` (not reproduced) |
+| `mcp.no_actor` in 0.7.6 (`v0.7.6 (506c68f00fdf):docs/mcp-and-actors.md:51-57`); `install --mcp-actor` writes `MDKG_ACTOR` into generated configs (`v0.7.6 (506c68f00fdf):docs/mcp-and-actors.md:115-126`); in 0.7.5 `mcp.cli_failed` "couldn't resolve an actor for this worktree"; no folder-name fallback; `--as` before `mcp` or `MDKG_ACTOR`, then restart; a known issue | `CHANGELOG.md:207-208`; `mdkg --help` (`--as`); scratch, candidate build: `tools/call lease_claim` with no actor (`mcp.cli_failed`), with `mdkg --as my-agent mcp` and with `MDKG_ACTOR` (resolved) |
+| A strict read drops its own process's locks: a host's wave-receipt dry run on a store its process already has open; another process can then checkpoint the store; run the dry run in a fresh process | `v0.7.6 (506c68f00fdf):CHANGELOG.md:306-311` (not reproduced) |
 | Hooks don't run; edit denied; `run.login_required` | `docs/agents.md:2542-2578` |
 | `run.branch_refused`: detached, protected or moved worker branch; in checkout mode the launcher refuses a checkout of main and its hint names the graph worktree | `crates/mdkg-format/src/diag.rs:279`; `crates/mdkg-run/src/watch.rs:360-415` |
 
@@ -92,12 +127,14 @@ mdkg repository. When the source changes, check these lines again.
 | Reads the graph; writes nodes, graph commits, config, context pins, leases, mail, ledger entries, sessions, the queue | `tools/list` (write tools: `node_*`, `graph_commit`, `config_set`, `context_pin`, `lease_*`, `channel_post`, `entry_*`, `session_*`, `queue_*`) |
 | Mail bodies fenced as untrusted data | `docs/connect.md:74-75`; `docs/concepts.md:478-486` |
 | Actor: `--as`, else `MDKG_ACTOR`, else the agent worktree (`agents up`, or the committed `orchestration.worktree` pattern); no folder-name fallback; without one, actor tools and some reads (`next`) fail `mcp.cli_failed`, `show` and `list` work; resolved once, restart to change | `crates/mdkg-cli/src/mcp.rs:75-146`; `crates/mdkg-run/src/identity.rs:675-684` (a pattern worktree with no saved state still resolves); scratch, candidate build: `.worktrees/carol` resolves `carol` for `inbox` with no `--as`; `next` with no actor fails, `list` works; scratch runs: `inbox` with no actor (`mcp.cli_failed`), with `mdkg --as ada mcp`, `mdkg mcp --as ada` and `MDKG_ACTOR=bob` (ok) |
+| 0.7.6: after `MDKG_ACTOR`, a saved agent location or a committed definition whose `cwd` or worktree is this checkout, then the worktree pattern only when no explicit mapping names the checkout and the name has no definition or saved state; `mcp.no_actor` (0.7.5: `mcp.cli_failed`); the actor and how it was picked in `initialize`; a fresh entry has no actor unless `install --mcp-actor` sets `MDKG_ACTOR`; a later install without the flag keeps an existing `MDKG_ACTOR`; install rewrites command and arguments, so a hand-edited `--as` is replaced | `v0.7.6 (506c68f00fdf):docs/mcp-and-actors.md:1-30` (pattern condition `:23-28`), `:51-57`, `:115-130` (`:121-126`: kept on reinstall) |
 | The `initialize` instructions (paraphrased) | `initialize` result `instructions` from `mdkg mcp` in a scratch repository |
 | `tools/list` offers every tool to every caller | `tools/list` as two actors (identical) |
 | Per-harness narrowing under `agents up`: Claude Code worker loses review tools, reviewer allowed core reads + review; Codex limited to 14 reads + 6 worker or 3 review tools; OpenCode worker loses review tools, reviewer loses worker tools and `entry_update`; `agents_use_key` for none | `crates/mdkg-run/src/profile.rs:258-293` (`MCP_READ`, `MCP_REVIEW`, `MCP_WRITE`), `:388` (`MCP_DENY`), `:740-765`, `:1365-1380`, `:1438-1450`, `:1805-1820` |
 | Each tool's `inputSchema` in `tools/list` holds its arguments, required ones and defaults | `tools/list` from the candidate build (every tool carries `inputSchema`; `review_finding`'s lists `severity`) |
 | `lease_request` releases a committed, clean path lease at once, with a notice to the holder | `tools/list` (`lease_request` description); `crates/mdkg-api/src/leases/request.rs:171-201` |
-| The tables: names, read-only annotation, descriptions | `tools/list` from `mdkg mcp` in a fresh `init --work local` repository (109 tools, 53 read-only); descriptions shortened. `scripts/check-mcp-tools.mjs --bin mdkg` checks names and read-only marks |
+| The tables: names, read-only annotation, descriptions | `tools/list` from `mdkg mcp` in a fresh `init --work local` repository (109 tools, 53 read-only) with 0.7.5; 112 tools, 54 read-only with 0.7.6 (row below); descriptions shortened. `scripts/check-mcp-tools.mjs --bin mdkg` checks names and read-only marks |
+| `store_snapshot`, `store_verify` (read-only) and `context_render`, new in 0.7.6; descriptions shortened | `tools/list` from a 0.7.6 build of the released source (`mdkg --version`: 0.7.6) in a fresh `init --work local` repository: 112 tools, 54 read-only; `scripts/check-mcp-tools.mjs --bin <that build>` matches the page. `v0.7.6 (506c68f00fdf):crates/mdkg-api/src/registry/table/workspace.rs:414-435`; `v0.7.6 (506c68f00fdf):crates/mdkg-api/src/mcp/tools.golden.json:2373`, `:2401` (`store_snapshot`, `store_verify`) |
 
 ## concepts/interfaces.md
 
@@ -118,7 +155,7 @@ mdkg repository. When the source changes, check these lines again.
 | `lease_claim` takes `target` | `tools/list` input schema |
 | A host keeps one `Kernel` and opens each `Graph` by its exact root | `crates/mdkg-api/src/lib.rs:5` |
 | Crate is Pre-1.0; a minor version may break it | `crates/mdkg-api/Cargo.toml:4` |
-| `cargo add mdkg-api` | the crate is published with each release (`docs/releasing.md:17`); not checkable until 0.7.5 is on crates.io |
+| `cargo add mdkg-api` | the crate is published with each release (`docs/releasing.md:17`); crates.io lists `mdkg-api` 0.7.5 (checked 2026-12-01) |
 
 ## agents/finding-severity.md
 
@@ -126,7 +163,7 @@ mdkg repository. When the source changes, check these lines again.
 |---|---|
 | Four severities; `entry add --kind finding`, `entry finding` and `review_finding` take one; none counts as `major` | `mdkg entry finding --help` (`--severity`); `tools/list` (`review_finding`'s `severity`); `crates/mdkg-coord-sqlite/src/entries/close.rs:15-31`; scratch: a finding with no severity shows `"severity": "major"` in `entry show --json` |
 | `entry list --severity` | `mdkg entry list --help` |
-| `done` refuses with `entry.gate_failed`, exit 5; `entry gate` exits 2; the transcript | scratch, candidate build: `high` finding, then `entry gate` (exit 2, output shown) and `done` (exit 5, `entry.gate_failed`) |
+| `done` refuses with `entry.gate_failed`, exit 5; `entry gate` exits 2; the transcript | scratch, candidate build: `high` finding, then `entry gate` (exit 2, output shown) and `done` (exit 5, `entry.gate_failed`); published build: a person's `entry add --kind finding --severity high` on an agent's claimed task, then `entry gate` (report on stdout, `entry.gate_failed` and its hint on stderr, as shown) |
 | Default blocks `blocker`, `major`, none; `minor` and `info` don't | `close.rs:15-31`, `close.rs:55-74`; scratch: a `minor` finding alone, `entry gate` ok (exit 0) |
 | A fixed blocking finding blocks until verified; residual by a person or the coordinator | `close.rs:7-10` ("open or fixed and unverified"); `mdkg entry residual --help` ("a person or a coordinator"); the gate's hint |
 | Any other word blocks as `major`, at every setting; lower case only, `Major` refused (`entry.bad_op`); old ledgers read as they are | `close.rs:20-31`, `close.rs:76-99`; `crates/mdkg-coord-sqlite/src/entries/rules.rs:132-142` (`check_severity`); `CHANGELOG.md:165-169`; scratch: `--severity high` blocks, `--severity Major` refused |
@@ -141,7 +178,7 @@ mdkg repository. When the source changes, check these lines again.
 | `config show` prints values and layers, sensitive values redacted; `config set` commits one known key and refuses what `validate` would; `affected` left out (mdkg's own check runner) | `mdkg config show` and `mdkg config set --help`; `crates/mdkg-api/src/config.rs:749-751` (`redact::tree`); `docs/affected.md:8-20` |
 | Every default marked from `config show` | `mdkg config show` in a fresh `init --work local` repository with the candidate build |
 | `workspaces.<alias>` keys | `crates/mdkg-graph/src/config.rs:721-773`; `docs/format-0.7.md` section 2.1 |
-| `projections` legacy behaviour and warning | `CHANGELOG.md:7-9`; scratch: `install --dry-run` on a config without the key (`install.legacy_projections`) |
+| `projections` legacy behaviour and warning | `CHANGELOG.md:7-9`; scratch: `install --dry-run` on a config without the key (`install.legacy_projections`); 0.7.6 the same: `v0.7.6 (506c68f00fdf):docs/connect.md:22-24` "In 0.7.5 and 0.7.6, a config missing `projections` still gets the legacy defaults" |
 | Mail settings, defaults and ranges; the human hold counts from the send | `crates/mdkg-api/src/mail.rs:1172-1194` (`unknown_recipient`), `:1298-1312` (`retention`), `:1314-1332` (`human_hold_days`, "days after sending"), `:1334-1356` (`ack_grace_days`); `crates/mdkg-coord-sqlite/src/ledger.rs:589-594` (the hold runs from the send) |
 | `round_cap` 2, 1 to 100; `routing_mailboxes` agent mailboxes, none by default | `mail.rs:1358-1410`; `crates/mdkg-coord-sqlite/src/entries/mod.rs:73`; `CHANGELOG.md` round cap bullet |
 | `blocking_severity` | see agents/finding-severity.md above |
@@ -164,8 +201,25 @@ source with a "Site note" comment.
 
 | Page and note | Claim | Source |
 |---|---|---|
-| agents/connect, Projections | A plain install's `install.legacy_projections` warning and its 0.7.6 change; set the key, `[]` for none | scratch: `install --dry-run` on a config without the key (the warning's text and hint); `CHANGELOG.md:7-9`; `crates/mdkg-run/src/install/command.rs:63-72` (plain install only) |
-| agents/connect, By hand | The configs start `mdkg mcp` with no actor, as install's do; `mcp.cli_failed` outside `agents up`; reads still work; `--as my-agent` in each harness's config; `MDKG_ACTOR`; no `human:` actor; restart to change | scratch, candidate build: `install --enable mcp:claude,mcp:codex,mcp:opencode` (each config `["mcp"]`); `lease_claim` with no actor, with `--as my-agent`, with `MDKG_ACTOR`; `mdkg --as human:e2e mcp` refused (`msg.human_actor`, ); `crates/mdkg-cli/src/mcp.rs:75-146` |
+| agents/connect, Projections | Antigravity (`agy`): the prose, the install line and the MCP actor paragraph, copied word for word from the README; no `mcp:agy` or `hooks:agy` target is claimed | `v0.7.6 (506c68f00fdf):README.md:106-109` (prose), `:116` (install line), `:119-123` (MCP actor) |
 | reference/api-v1, Seams | Points to the lease-authority section | see reference/config-keys.md above |
 | project/changelog, Upgrading from 0.7.4 | Going back also removes the merge driver and puts back 0.7.4's hooks; `install --undo` is not the way back | see start-here/troubleshooting.md above (Going back to 0.7.4) |
 | agents/review-receipts, Findings | A finding's severity decides whether it blocks; unknown words block like `major` | see agents/finding-severity.md above |
+
+## Site fixes in generated pages
+
+`scripts/sync-mdkg-docs.mjs` (`SITE_FIXES`) can replace passages of
+generated pages where mdkg's docs disagree with the released binary.
+Every 0.7.5 entry, and the three this site added for 0.7.6 (the agent
+definitions' fresh-clone rule, the changelog's rollback warning and its
+`machine join` sentence), are fixed in mdkg's own docs at `506c68f00fdf`. The
+format page's site note is gone for the same reason: `v0.7.6 (506c68f00fdf):docs/format-0.7.md:54-65`
+now says where a graph lives in git. The two 0.7.5 notes on agents/connect
+(projections, the MCP actor) were dropped earlier: `docs/connect.md`
+says both itself.
+
+| Page | Was | Now | Source |
+|---|---|---|---|
+| start-here/install, channel table (temporary) | the PyPI row's command cell | the same, then "PyPI is still on 0.7.5; 0.7.6 follows in a patch release." | PyPI JSON API checked 2026-12-04T02:14Z: latest 0.7.5 (npm and crates.io serve 0.7.6, and the v0.7.6 GitHub Release with its `mdkg-installer.sh`, checked the same time). Temporary: drop the entry once PyPI serves 0.7.6 |
+| agents/definitions | "(with `--graph-remote <name>` for `professional`) adopts" | "(with `--graph-remote <name>` for `professional` when no graph remote is configured) adopts" | `v0.7.6 (506c68f00fdf):crates/mdkg-api/src/setup.rs:327-334` (the professional setup takes `--graph-remote`, else the configured remote, else refuses); `v0.7.6 (506c68f00fdf):docs/agent-definitions.md:163-164` |
+| reference/format | the same phrase in "Where a graph lives in git" | the same qualifier | `v0.7.6 (506c68f00fdf):crates/mdkg-api/src/setup.rs:327-334`; `v0.7.6 (506c68f00fdf):docs/format-0.7.md:60-61` |

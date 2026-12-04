@@ -6,14 +6,8 @@ const { href } = Astro.props as { href: string };
 <a class="button" href={href}><slot /></a>
 
 <style>
-  /* The ocean fill sits on its own layer, a pixel larger than the button
-     and clipped to its corners: painted straight onto the rounded box, the
-     gradient leaves a pale seam at the edge. On hover the fill slides toward
-     its teal end. */
+  /* A solid fill: the first accent step, the second on hover. */
   .button {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
     display: inline-flex;
     min-height: 44px;
     align-items: center;
@@ -21,32 +15,17 @@ const { href } = Astro.props as { href: string };
     padding: 10px 18px;
     border: 1px solid transparent;
     border-radius: var(--radius);
-    color: var(--on-ocean);
-    background: transparent;
+    color: var(--on-button);
+    background: var(--button-bg);
     font-weight: 700;
     text-align: center;
     text-decoration: none;
-  }
-
-  .button::before {
-    position: absolute;
-    inset: -1px;
-    z-index: -1;
-    border-radius: inherit;
-    background: var(--ocean-fill);
-    background-size: 150% 100%;
-    background-position: 0 50%;
-    content: "";
-    pointer-events: none;
-    transition: background-position 0.3s ease;
+    transition: background-color 0.15s ease;
   }
 
   .button:hover {
-    color: var(--on-ocean);
-  }
-
-  .button:hover::before {
-    background-position: 100% 50%;
+    color: var(--on-button);
+    background: var(--button-bg-hover);
   }
 
   .button:focus-visible {
@@ -55,7 +34,7 @@ const { href } = Astro.props as { href: string };
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .button::before {
+    .button {
       transition: none;
     }
   }
@@ -65,10 +44,6 @@ const { href } = Astro.props as { href: string };
       border-color: ButtonText;
       color: ButtonText;
       background: ButtonFace;
-    }
-
-    .button::before {
-      display: none;
     }
   }
 </style>
