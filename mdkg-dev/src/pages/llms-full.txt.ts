@@ -4,7 +4,7 @@ import { harnesses, install, links, otherInstalls } from "../data/site.mjs";
 
 // Wording follows mdkg's README.md, docs/concepts.md, docs/connect.md and
 // docs/security.md at v0.7.5, updated to 0.7.6 where they changed (the quick
-// start, the MCP actor). Every statement has a row in ../../CLAIMS.md.
+// start, the MCP actor); unchanged at 0.7.7. Every statement has a row in ../../CLAIMS.md.
 export function GET() {
   const body = [
     "# mdkg agent primer",
@@ -38,7 +38,7 @@ export function GET() {
     "## Install",
     "",
     `- Homebrew: ${install.command}`,
-    ...otherInstalls.map((item) => `- ${item.channel}: ${item.command}${item.note ? ` (${item.note})` : ""}`),
+    ...otherInstalls.map((item) => `- ${item.channel}: ${item.command}`),
     "- mdkg needs Git 2.41 or later. Windows isn't supported yet; use WSL.",
     `- Platforms, checksums and prerequisites: ${links.docsInstall}`,
     "",
@@ -123,6 +123,7 @@ export function GET() {
     `- Upgrading from 0.6: ${links.docsMigrate}`,
     `- Troubleshooting: ${links.docsTroubleshooting}`,
     `- Changelog: ${links.docsChangelog}`,
+    "- mdkg 0.7.7 release notes: https://mdkg.dev/announcements/0-7-7/",
     "- mdkg 0.7.6 release notes: https://mdkg.dev/announcements/0-7-6/",
     "- mdkg 0.7.5 release notes: https://mdkg.dev/announcements/0-7-5/",
     `- Source: ${links.github}`,

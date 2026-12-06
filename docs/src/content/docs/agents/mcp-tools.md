@@ -30,12 +30,13 @@ The server settles its actor once, when it starts:
 Unlike the CLI, it doesn't fall back to the worktree's folder name. With
 no actor, reads such as `show` and `list` still work, but every tool
 that acts as someone (leases, mail, acks), and some reads such as `next`,
-fail: with `mcp.no_actor` in 0.7.6, and with `mcp.cli_failed` ("couldn't
-resolve an actor for this worktree") in 0.7.5. In 0.7.6 the server
-reports the actor it resolved, and how, in its `initialize` instructions.
+fail: with `mcp.no_actor` from 0.7.6, and with `mcp.cli_failed`
+("couldn't resolve an actor for this worktree") in 0.7.5. From 0.7.6 the
+server reports the actor it resolved, and how, in its `initialize`
+instructions.
 
 A fresh entry that `mdkg install` writes names no actor unless you pass
-`--mcp-actor <name>` (0.7.6), which sets `MDKG_ACTOR` in each enabled MCP
+`--mcp-actor <name>` (from 0.7.6), which sets `MDKG_ACTOR` in each enabled MCP
 entry's environment. A later install without the flag keeps an
 `MDKG_ACTOR` already in the entry's environment. Install rewrites the
 command and arguments, so for an actor that lasts across installs, set
@@ -156,8 +157,8 @@ ones it requires and their defaults are in its `inputSchema` in
 - `entry_answer`: Record an answer to an existing question.
 - `entry_propose`: Record a proposed decision and name its slot or the entries it supersedes.
 - `entry_update`: Apply one op to a node's ledger, in the ledger-block form.
-- `entry_fix`: Record the fix and its commit evidence on a finding.
-- `entry_verify`: Verify a recorded fix against the requested head.
+- `entry_fix`: Record the fix and its commit evidence on a finding; from 0.7.7, `path` declares the paths that fix it.
+- `entry_verify`: Verify a recorded fix against the requested head; from 0.7.7, `confirm_fix_paths` confirms the paths whose later edit re-flags the finding.
 - `entry_attest`: Add an attestation to the named ledger entry.
 - `entry_confirm`: Record confirmation through the ledger's authority checks.
 - `entry_reopen`: Reopen a settled entry and record why.
@@ -177,7 +178,7 @@ ones it requires and their defaults are in its `inputSchema` in
 - `req_verdict`: As a reviewer, record a requirement as met or unmet in your own name.
 - `review_finding`: As a reviewer, open a finding in your own name on a node whose open review round names you.
 - `review_complete`: As a reviewer, complete your own review round with a verdict, `clean` or `findings`.
-- `entry_complete`: Record a review verdict for a named round and commit range.
+- `entry_complete`: Record a review verdict for a named round and commit range; with a clean verdict, `confirm_fix_paths` (`F<n>:<path>`) confirms a finding's watched paths (0.7.7).
 - `entry_gate` (read-only): Judge whether a node may close at `at` (default: the checkout's HEAD).
 - `entry_standing` (read-only): Read the named actor's roles and the write classes they allow from the committed graph.
 - `entry_landing` (read-only): Check whether the task's reviewed commits landed at the requested head.
@@ -187,10 +188,10 @@ ones it requires and their defaults are in its `inputSchema` in
 - `agents_list` (read-only): Read the configured agents, their source layers, harness, role and optional wake_kinds.
 - `agents_events` (read-only): Replay the supervisors' lifecycle events (started, idle, turn started and ended, and so on), oldest first.
 - `agents_use_key`: After an agent hits its subscription's usage limit, bill its next turn, one, on the user's API key.
-- `session_list` (read-only): The graph's agent sessions: each one's id, type, state, task and, while running, its process.
+- `session_list` (read-only): The graph's agent sessions: each one's id, type, state, task and, while running, its process; `boot_dispositions` keeps those with a pending boot disposition (0.7.7).
 - `session_show` (read-only): One agent session, with every turn it ran.
 - `session_open`: Open a session in `planned` (the same key opens the same session).
-- `session_transition`: Move a session, as the transition table allows.
+- `session_transition`: Move a session, as the transition table allows; `clear_boot_disposition` clears its pending boot disposition (0.7.7).
 - `session_touch`: Note that a running turn gave output, and renew its session's queue claims.
 - `queue_list` (read-only): The graph's work queue: event-born items for agents, with their kind, priority, agent and state.
 - `queue_show` (read-only): Read one work item and its recorded state.
@@ -205,10 +206,11 @@ ones it requires and their defaults are in its `inputSchema` in
 - `config_show` (read-only): Show merged settings and each value's source, without changing files.
 - `config_set`: Change one key of the committed project config, as a commit.
 - `config_unset`: Remove one key from the committed project config, so its default applies; committed as `config set` commits.
-- `context_show` (read-only): The rulings and working practices in force: the pins of the project config's `context.session`.
-- `context_pin`: Pin a committed node into the session context, until a date or permanently.
+- `context_show` (read-only): The rulings and working practices in force: the global pins of the project config's `context.session`, plus those of each `scope` asked for (0.7.7).
+- `context_pin`: Pin a committed node into the session context, until a date or permanently; from 0.7.7, with an optional `scope` and `priority` (`safety` needs a person's ruling).
 - `context_unpin`: Remove a pin from the session context.
-- `context_render`: Write AGENTS.md's session-context block, between the `mdkg:context` markers it already has, from the committed pins of `context.session`; with `check`, write nothing and fail when the block isn't the render (0.7.6).
+- `context_prune`: Remove expired, superseded and missing pins in one commit; a person's pin goes only with their `ruling`, from their coordinator outside every turn (0.7.7).
+- `context_render`: Write AGENTS.md's session-context block, between the `mdkg:context` markers it already has, from the committed pins of `context.session`, and, from 0.7.7, commit the generated `.mdkg/context/*.md` files; with `check`, write nothing and fail when any of them isn't the render (0.7.6).
 - `guard` (read-only): Check the repository's architecture rules against the baselines its `guard.toml` names.
 - `store_snapshot`: Write a standalone coordinator snapshot to a new local file (0.7.6).
 - `store_verify` (read-only): Check the integrity and recorded log head of a closed local snapshot file (0.7.6).

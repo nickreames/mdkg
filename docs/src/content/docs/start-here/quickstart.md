@@ -45,9 +45,9 @@ mdkg show "Check the Git version"
   hooks. Commit before `mdkg config show` or `mdkg entry`, which read the
   committed config.
 - **`mdkg new task`** creates a task. `--status backlog` keeps this short
-  task out of the checks mdkg 0.7.6 makes on active tasks, which need
-  numbered requirements, `Out of scope` and `Done when` sections
-  ([upgrading from 0.7.5](/start-here/release-status/#upgrading-from-075)).
+  task out of the checks mdkg makes on active tasks from 0.7.6 on, which
+  need numbered requirements, `Out of scope` and `Done when` sections
+  ([upgrading from 0.7.5](/project/changelog/#upgrading-from-075)).
   `--body-file -` gives it a body from standard input, and
   `--request-id` makes a rerun find this task instead of making another.
 - **`mdkg claim`** takes a lease on the task, so no one else takes it. It

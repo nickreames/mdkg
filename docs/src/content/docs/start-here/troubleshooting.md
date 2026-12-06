@@ -52,16 +52,30 @@ remove them by hand, first check that `mdkg-graph` holds no graph commits
 `git worktree remove .worktrees/graph` and `git branch -d mdkg-graph`
 (which refuses an unmerged branch), and delete the `/.worktrees/` line
 from `.gitignore`. A known issue in 0.7.5. These steps name `mdkg-graph`,
-the branch 0.7.5 creates. From 0.7.6 on, new graphs default to
-`refs/heads/mdkg-sync`, while existing `mdkg-graph` graphs and a configured
-`mdkg.graph.ref` keep working. In a fresh clone, a graph branch is adopted
-through `mdkg install --setup <local|personal|professional>`; `--setup
-professional` also needs `--graph-remote <name>` when no graph remote is
-configured. It adopts `mdkg-sync` or `mdkg-graph` when only one is found
-(local branches, plus branches fetched from the graph remote for
-`personal` and `professional`), and stops until you set `mdkg.graph.ref`
-when both exist. A plain `mdkg install` keeps checkout mode ([Git and the
-graph ref](/concepts/git-and-the-graph-ref/#installing-a-setup)).
+the branch 0.7.5 creates; for a graph on `mdkg-sync`, put `mdkg-sync` in
+their place. 0.7.7 still leaves all three behind. From 0.7.6 on, new
+graphs default to `refs/heads/mdkg-sync`, while existing `mdkg-graph`
+graphs and a configured `mdkg.graph.ref` keep working, and from 0.7.7
+`mdkg graph migrate-ref` moves a graph from `mdkg-graph` to `mdkg-sync`.
+In a fresh clone, a graph branch is adopted through `mdkg install --setup
+<local|personal|professional>`; `--setup professional` also needs
+`--graph-remote <name>` when no graph remote is configured. In 0.7.7 it
+adopts a local `mdkg-sync` first, otherwise a lone `mdkg-graph` or a
+fetched `mdkg-sync` (local branches, plus branches fetched from the graph
+remote for `personal` and `professional`), and stops until you set
+`mdkg.graph.ref` when a local `mdkg-graph` sits beside an `mdkg-sync`, or
+when both are fetched and neither is local. A plain `mdkg install` keeps
+checkout mode ([Git and the graph
+ref](/concepts/git-and-the-graph-ref/#installing-a-setup)).
+
+**Graph commands refuse with `graph.migrating_ref`.** A `mdkg graph
+migrate-ref` stopped partway, and its journal is still in
+`<git common dir>/mdkg/graph/`. Run `mdkg graph migrate-ref` again: it
+finishes the move from the journal. If the source or target branch moved
+in between, or neither exists, it refuses and prints the steps to
+reconcile by hand. `mdkg doctor` reports the unfinished migration. See
+[Moving a graph to
+`mdkg-sync`](/concepts/git-and-the-graph-ref/#moving-a-graph-to-mdkg-sync).
 
 ## Claims
 
@@ -91,10 +105,34 @@ upgraded store. Replace every mdkg binary that shares the store. A
 build from a source checkout upgrades an unmanaged store too, so keep
 source builds off stores an installed older mdkg still uses. To go back,
 `mdkg store snapshots` lists the copies and `mdkg store restore` brings
-one back. From 0.7.6 to 0.7.5, follow [Going back to
-0.7.5](/start-here/release-status/#going-back-to-075); from 0.7.5 to 0.7.4,
+one back. From 0.7.7 to 0.7.6 (or 0.7.5), follow [Going back to
+0.7.6](/start-here/release-status/#going-back-to-076); from 0.7.6 to
+0.7.5, the changelog's [Upgrading from
+0.7.5](/project/changelog/#upgrading-from-075); from 0.7.5 to 0.7.4,
 follow [Going back to 0.7.4](#going-back-to-074). See the
 [changelog](/project/changelog/).
+
+**A read fails with `coord.store_failed`: "the coordinator store needs
+an upgrade".** The store is older than this build, and a plain read such
+as `status` or `list` never upgrades it. A writable command does, copying
+it first, once every binary that shares the store is ready for the new
+schema; the hint names one. See [Upgrading from
+0.7.6](/start-here/release-status/#upgrading-from-076).
+
+**A command refuses with `store.upgrade_refused`.**
+`MDKG_REFUSE_STORE_UPGRADE` is set to something other than empty or `0`,
+so this process won't upgrade the older store, even with
+`--allow-store-upgrade`, and leaves it unchanged; `mdkg doctor` still
+inspects it. When every binary that shares the store is ready (services
+first), unset the variable and run a writable command, or let the service
+that manages the store upgrade it.
+
+**0.7.6 fails `context` commands with `config.invalid`.** The committed
+`.mdkg/config.json` uses a 0.7.7 context key: a pin's `scopes` or
+`priority`, or `agents_md_max_bytes`, `warn_bytes` or `repo` in
+`context.session`. Run 0.7.7 on every machine that reads the graph, or,
+with 0.7.7, unpin those pins and remove those keys. A store restore
+doesn't undo it: it's in Git.
 
 **mdkg 0.6 refuses the graph.** After `mdkg migrate`, 0.6.x refuses a
 migrated graph rather than misread it. Upgrade every machine, CI job and
@@ -157,12 +195,12 @@ in the working tree.
 
 ## Agents
 
-**An MCP tool fails with `mcp.no_actor` (0.7.6) or `mcp.cli_failed`:
-"couldn't resolve an actor for this worktree" (0.7.5).** `mdkg mcp` has no
+**An MCP tool fails with `mcp.no_actor` (0.7.6 and later) or
+`mcp.cli_failed`: "couldn't resolve an actor for this worktree" (0.7.5).** `mdkg mcp` has no
 folder-name fallback: outside an agent's worktree it needs an actor for
 lease and mail tools. Put `--as <name>` before `mcp` in the server's
-command, or set `MDKG_ACTOR` in its environment, then restart it. In 0.7.6,
-`mdkg install --mcp-actor <name>` writes `MDKG_ACTOR` into the MCP configs
+command, or set `MDKG_ACTOR` in its environment, then restart it. From
+0.7.6, `mdkg install --mcp-actor <name>` writes `MDKG_ACTOR` into the MCP configs
 it generates. See [who the server acts
 as](/agents/mcp-tools/#who-the-server-acts-as). A known issue in 0.7.5.
 

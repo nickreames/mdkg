@@ -40,7 +40,7 @@ prints none.
 
 ### Projections and skills
 
-- **`projections`**: default `[]` after `mdkg init`. The files `mdkg install` writes. In 0.7.5 and 0.7.6 a config without the key still gets the legacy list, and `install` warns `install.legacy_projections`. See [Connect an agent](/agents/connect/#projections).
+- **`projections`**: default `[]` after `mdkg init`. The files `mdkg install` writes. From 0.7.5 through 0.7.7 a config without the key still gets the legacy list, and `install` warns `install.legacy_projections`. See [Connect an agent](/agents/connect/#projections).
 - **`customization.skill_mirrors.targets`**: default `.agents/skills`, `.claude/skills`. See [Connect an agent](/agents/connect/#skills).
 
 ### Leases, mail and reviews
@@ -52,11 +52,11 @@ prints none.
 - **`coordination.messages.retention`**: default `purge_on_ack`. `purge_on_ack`, `ttl:<days>` or `durable`, for new messages. See [Reads that write](/agents/running/inspecting/#reads-that-write).
 - **`coordination.messages.ack_grace_days`**: default `7`. 0 to 3650 days an acked body stays readable; 0 purges at the ack. See [Reads that write](/agents/running/inspecting/#reads-that-write).
 - **`coordination.messages.human_hold_days`**: default `7`. 1 to 3650 days, counted from the send, that a `purge_on_ack` body is kept for a person who hasn't acked it. See [Reads that write](/agents/running/inspecting/#reads-that-write).
-- **`coordination.messages.unknown_recipient`**: default `warn`. `warn` or `refuse` a send to a recipient nobody here answers to. `config set` doesn't know this key in 0.7.5: edit the committed JSON. See [`mdkg msg`](/reference/commands/mdkg-msg/).
+- **`coordination.messages.unknown_recipient`**: default `warn`. `warn` or `refuse` a send to a recipient nobody here answers to. `config set` doesn't know this key in 0.7.5 through 0.7.7: edit the committed JSON. See [`mdkg msg`](/reference/commands/mdkg-msg/).
 - **`coordination.reviews.round_cap`**: default `2`. 1 to 100 code review rounds a node takes before a person's override; verification rounds don't count. See [`mdkg review`](/reference/commands/mdkg-review/).
 - **`coordination.reviews.routing_mailboxes`**: default none. Agent mailbox names (not a person's or a role) that route review requests. See [Routing a review request](/agents/review-receipts/#routing-a-review-request-to-its-reviewer).
 - **`coordination.close.blocking_severity`**: default `major`. `major`, `minor` or `info`: the lowest finding severity that blocks a close. See [Finding severity](/agents/finding-severity/).
-- **`context.session`**: default none. The session context. Its pins change only through `mdkg context pin` and `unpin`; `context.session.max_bytes` and `context.session.command` take `config set`. See [Session context](/agents/running/accounts-and-environment/#session-context).
+- **`context.session`**: default none. The session context. Its pins change only through `mdkg context pin`, `unpin` and, from 0.7.7, `prune`; `context.session.max_bytes` and `context.session.command` take `config set`, and so, from 0.7.7, do `agents_md_max_bytes` (default 20480, 1024 to 1048576: the size limit of the whole AGENTS.md), `warn_bytes` (warns with `context.near_limit` above it; default 16384 or four fifths of `agents_md_max_bytes`, whichever is smaller) and `repo` (the name `repo:<name>` pins match). 0.7.6's `context` commands fail with `config.invalid` on a config that holds any of these three. See [Session context](/agents/running/accounts-and-environment/#session-context).
 - **`coordination.lease_authority`**: ignored in the committed config, with a warning: a lease authority is configured per user ([below](#lease-authority)).
 
 ### Agents
@@ -64,7 +64,7 @@ prints none.
 - **`orchestration.branch`**: default `agent/{agent}`. Each worker's branch. See [Running agents](/agents/running/).
 - **`orchestration.worktree`**: default `.worktrees/{agent}`. Each agent's worktree. See [Running agents](/agents/running/).
 - **`orchestration.lease_requests.stale_after_minutes`**: default `15`. See [`mdkg lease`](/reference/commands/mdkg-lease/).
-- **`coordination.agents.sync_lock_wait_s`**: default `30`. 0 to 600 seconds a starting supervisor waits for a graph writer that's mid-commit. `config set` doesn't know this key in 0.7.5: edit the committed JSON. See [Waking agents](/agents/running/waking/).
+- **`coordination.agents.sync_lock_wait_s`**: default `30`. 0 to 600 seconds a starting supervisor waits for a graph writer that's mid-commit. `config set` doesn't know this key in 0.7.5 through 0.7.7: edit the committed JSON. See [Waking agents](/agents/running/waking/).
 - **`agents.defaults.trigger`**: default `mail`. See [Waking agents](/agents/running/waking/).
 - **`agents.defaults.shape`**: default `batch`, at most 20. See [Waking agents](/agents/running/waking/).
 - **`agents.defaults.session`**: default `fresh-per-task`. `resume` keeps the last session. See [Waking agents](/agents/running/waking/).

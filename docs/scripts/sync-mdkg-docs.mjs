@@ -226,17 +226,11 @@ const SITE_NOTES = [
 // Fix the source too; drop the entry once a sync carries the fix.
 // docs/HANDWRITTEN.md traces each one.
 // Every 0.7.5 entry, and the three this site added for 0.7.6, are fixed in
-// mdkg's own docs at the final 0.7.6 commit. What remains: `--graph-remote`
-// is needed for the professional setup only when no graph remote is
-// configured (the setup keeps a configured one).
+// mdkg's own docs at the final 0.7.6 commit. The temporary PyPI note is gone:
+// PyPI serves 0.7.7. What remains at 0.7.7: `--graph-remote` is needed for
+// the professional setup only when no graph remote is configured (the setup
+// keeps a configured one).
 const SITE_FIXES = [
-  // Temporary: PyPI lags the 0.7.6 release. Drop this entry once PyPI
-  // serves 0.7.6 (docs/HANDWRITTEN.md, site fixes).
-  {
-    page: "start-here/install",
-    from: "| PyPI | `pipx install mdkg`, or `uv tool install mdkg` (on Linux, without FIDO2 person keys) |",
-    to: "| PyPI | `pipx install mdkg`, or `uv tool install mdkg` (on Linux, without FIDO2 person keys). PyPI is still on 0.7.5; 0.7.6 follows in a patch release. |"
-  },
   {
     page: "agents/definitions",
     from: "(with\n`--graph-remote <name>` for `professional`) adopts",

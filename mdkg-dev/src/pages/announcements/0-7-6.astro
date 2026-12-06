@@ -2,21 +2,22 @@
 // The mdkg 0.7.6 announcement. Every sentence rests on mdkg CHANGELOG.md
 // "## 0.7.6" at 0.7.6 (or the docs it names); see the 0.7.6 rows in
 // ../../../CLAIMS.md. The page is linked from the footer and listed in the
-// sitemap. The 0.7.5 announcement stays at /announcements/0-7-5/.
+// sitemap. The 0.7.5 announcement stays at /announcements/0-7-5/, and this
+// page links forward to the 0.7.7 one.
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CommandLine from "../../components/CommandLine.astro";
-import { links, pypiLag } from "../../data/site.mjs";
+import { links } from "../../data/site.mjs";
 
 const version = "0.7.6";
 const storeCopy = "coord.sqlite.pre-7+msg5-to-8+msg5.sqlite";
-// Set at publish: the release date, used for the visible date and
+// The v0.7.6 GitHub Release date (UTC), used for the visible date and
 // article:published_time alike.
-const date = "2026-12-03";
+const date = "2026-12-04";
 const releaseNotes = `${links.github}/releases/tag/v0.7.6`;
 const installs = [
   { label: "Homebrew", command: "brew install mdkg-dev/tap/mdkg" },
   { label: "npm", command: "npm install --global mdkg" },
-  { label: "PyPI", command: "pipx install mdkg", note: pypiLag?.upgrade },
+  { label: "PyPI", command: "pipx install mdkg", note: "PyPI has no 0.7.6 build: it went from 0.7.5 to 0.7.7." },
   { label: "Cargo", command: "cargo install mdkg --locked" },
   {
     label: "Shell (macOS, Linux)",
@@ -38,7 +39,7 @@ const afterUpgrade = [
   published={date}
 >
   <article class="container post">
-    <p class="meta">mdkg {version} · <time datetime={date}>{date}</time></p>
+    <p class="meta">mdkg {version} · <time datetime={date}>{date}</time> · A newer release: <a href="/announcements/0-7-7/">mdkg 0.7.7</a></p>
     <h1>mdkg 0.7.6: a new graph branch, fenced mail watches and store snapshots.</h1>
     <p class="intro">0.7.6 starts new graphs on <code>refs/heads/mdkg-sync</code>, moves the coordinator store to schema 8 so each named mail watch has one owner, checks active task nodes for EARS sections, and adds remote peer reach, store snapshots and session handover.</p>
 

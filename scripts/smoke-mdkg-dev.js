@@ -43,7 +43,7 @@ const REDIRECTS = {
 // catches every other /demo/ path with /demo/:path*.
 const DEMO_STUBS = ["/demo/1", "/demo/1/output", "/demo/2", "/demo/2/output", "/demo/3", "/demo/3/output"];
 
-const ANNOUNCEMENTS = ["/announcements/0-7-6/", "/announcements/0-7-5/"];
+const ANNOUNCEMENTS = ["/announcements/0-7-7/", "/announcements/0-7-6/", "/announcements/0-7-5/"];
 
 const HARNESSES = [
   { name: "Claude Code", mcp: "claude" },
@@ -59,6 +59,8 @@ const FORBIDDEN = [
   { label: "ochatr", pattern: /ochatr/i },
   { label: "nickreames", pattern: /nickreames/i },
   { label: 'target="_blank"', pattern: /target=["']?_blank/i },
+  // PyPI serves 0.7.7: the temporary 0.7.6 lag note must not come back.
+  { label: "the stale PyPI lag note", pattern: /PyPI (is )?still (on|serves) 0\.7\.5/i },
 ];
 
 function decode(text) {

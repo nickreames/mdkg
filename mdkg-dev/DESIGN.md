@@ -2,7 +2,7 @@
 
 ## Direction
 
-mdkg.dev is a home page, a release announcement and a not-found page.
+mdkg.dev is a home page, release announcements and a not-found page.
 The home page says what mdkg is, shows it working, and sends the reader
 to the docs. Everything a reader does next (install, the
 quickstart, connecting an agent, security, release status, upgrading) is
@@ -109,8 +109,8 @@ render it again when the hero line, the transcript or the tokens change.
 - `CommandLine`: one runnable block with a Copy button (`prompt={false}`
   for text that isn't a shell command).
 - `TerminalBlock`: a titled transcript.
-- `Footer`: "mdkg · MIT" and links to the docs, GitHub and the 0.7.5
-  release notes.
+- `Footer`: "mdkg · MIT" and links to the docs, GitHub and the release
+  notes, newest first (0.7.7, 0.7.6, 0.7.5).
 
 ## Accessibility
 
@@ -129,5 +129,13 @@ without evidence doesn't ship.
 
 ## Announcements
 
-`/announcements/0-7-5/` is the 0.7.5 announcement: indexable, linked from
-the footer ("0.7.5 release notes") and listed in the sitemap.
+Each release has an announcement at `/announcements/<version>/`
+(`0-7-7`, `0-7-6`, `0-7-5`): indexable, linked from the footer ("0.7.7
+release notes" and so on, newest first) and listed in the sitemap,
+`llms.txt` and `llms-full.txt`. They share one layout: the version and
+release date (the GitHub Release's UTC date, also `article:published_time`),
+one H1, what to read before upgrading, what's new, the install commands
+(the shell installer pinned to that tag) and the after-upgrade commands,
+each with a Copy button. An older announcement links forward to the
+next release in its date line, and a later one links back to the
+previous one at its foot.

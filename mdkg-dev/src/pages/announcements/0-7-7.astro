@@ -1,0 +1,152 @@
+---
+// The mdkg 0.7.7 announcement. Every sentence rests on mdkg CHANGELOG.md
+// "## 0.7.7" at v0.7.7 (9138947fbcda) (or the docs it names), or on a
+// scratch run of the published 0.7.5 and 0.7.7 binaries; see the 0.7.7 rows
+// in ../../../CLAIMS.md. The page is linked from the footer and listed in
+// the sitemap. The 0.7.6 and 0.7.5 announcements stay, and link forward.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CommandLine from "../../components/CommandLine.astro";
+import { links } from "../../data/site.mjs";
+
+const version = "0.7.7";
+const storeCopy = "coord.sqlite.pre-8+msg5-to-9+msg5.sqlite";
+const storeCopyFrom075 = "coord.sqlite.pre-7+msg5-to-9+msg5.sqlite";
+// The v0.7.7 GitHub Release date (UTC), used for the visible date and
+// article:published_time alike.
+const date = "2026-12-06";
+const releaseNotes = `${links.github}/releases/tag/v0.7.7`;
+const installs = [
+  { label: "Homebrew", command: "brew install mdkg-dev/tap/mdkg" },
+  { label: "npm", command: "npm install --global mdkg" },
+  { label: "PyPI", command: "pipx install mdkg" },
+  { label: "Cargo", command: "cargo install mdkg --locked" },
+  {
+    label: "Shell (macOS, Linux)",
+    command: "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/mdkg-dev/mdkg/releases/download/v0.7.7/mdkg-installer.sh | sh"
+  }
+];
+const afterUpgrade = [
+  { label: "Check the build: it must print 0.7.7 before you go on", command: "mdkg --version" },
+  { label: "Update the bundled mdkg-workflow skill (then re-apply your own additions to it)", command: "mdkg skills add mdkg-workflow --replace" },
+  { label: "Refresh mirrors and projections (add --mcp-actor <name> if you need it)", command: "mdkg install" },
+  { label: "Check the setup: it shows schema 9+msg5", command: "mdkg doctor" }
+];
+---
+
+<BaseLayout
+  title="mdkg 0.7.7: graph branch migration, scoped session context and durable boot dispositions"
+  description="mdkg 0.7.7 moves a graph from mdkg-graph to mdkg-sync with graph migrate-ref, scopes session context pins, keeps boot dispositions in store schema 9, and adds an earliest-due queue query and per-finding fix scopes."
+  ogType="article"
+  published={date}
+>
+  <article class="container post">
+    <p class="meta">mdkg {version} · <time datetime={date}>{date}</time></p>
+    <h1>mdkg 0.7.7: graph branch migration, scoped session context and durable boot dispositions.</h1>
+    <p class="intro">0.7.7 moves an existing graph from <code>refs/heads/mdkg-graph</code> to <code>refs/heads/mdkg-sync</code> with one command, scopes session context pins to the agents they're for, and moves the coordinator store to schema 9 so an agent service's boot dispositions survive a crash. It also adds an earliest-due queue query and per-finding fix scopes. Every channel serves it, PyPI included.</p>
+
+    <h2>Read this before you upgrade from 0.7.6</h2>
+    <ul>
+      <li><strong>The coordinator store moves from schema 8 to 9.</strong> The upgrade only adds: the <code>session_boot_dispositions</code> table and, where the store has a work queue, two earliest-due indexes. Nothing the store already holds changes, and the mail tables stay at schema 5, so <code>mdkg doctor</code> shows <code>schema 9+msg5</code>. The first writable open that can upgrade the store saves a copy first, named <code>{storeCopy}</code> (with a numbered suffix if that name is taken). Earlier builds refuse a schema 9 store.</li>
+      <li>
+        <strong>Upgrade every binary that shares a store, services first.</strong> A 0.7.6 process, including a long-running service that links <code>mdkg-api</code>, refuses the store once anything upgrades it. Where a service and CLI binaries share a store, upgrade the service and restart it with its store upgrade enabled, check that <code>mdkg doctor</code> reports <code>schema 9+msg5</code> for each shared store, then replace the CLI binaries, one machine at a time. Until then, keep 0.7.7 CLI binaries off that store, or set <code>MDKG_REFUSE_STORE_UPGRADE</code> for them. To go back:
+        <ol>
+          <li>If you used the new context keys (next item), unpin those pins or remove the keys first.</li>
+          <li>Stop every process using the store.</li>
+          <li>With 0.7.7, find the pre-upgrade copy with <code>mdkg store snapshots</code>, then run <code>mdkg store restore &lt;copy&gt;</code>. Restoring drops writes made after the upgrade.</li>
+          <li>Switch every binary back to 0.7.6 before reopening the store.</li>
+        </ol>
+      </li>
+      <li><strong>What holds the upgrade back.</strong> With <code>MDKG_REFUSE_STORE_UPGRADE</code> set to anything but empty or <code>0</code>, writable <code>mdkg</code> commands refuse an older store with <code>store.upgrade_refused</code>, even with <code>--allow-store-upgrade</code>, and leave its bytes unchanged. Plain reads such as <code>list</code>, <code>status</code> and <code>msg inbox --no-mark</code> never upgrade a store and refuse an older one untouched (<code>coord.store_failed</code>); <code>mdkg doctor</code> still inspects it and exits 0. The variable doesn't bind an application that links <code>mdkg-api</code> in process: it upgrades the store only when the host opens it with <code>OpenOptions::allow_store_upgrade(true)</code>. So restarting a service on 0.7.7 doesn't by itself show that the store was upgraded; <code>mdkg doctor</code> does.</li>
+      <li><strong>0.7.6 can't read the new context keys.</strong> Once the committed <code>.mdkg/config.json</code> holds a pin's <code>scopes</code> or <code>priority</code>, or <code>context.session</code> holds <code>agents_md_max_bytes</code>, <code>warn_bytes</code> or <code>repo</code>, 0.7.6's <code>context</code> commands fail with <code>config.invalid</code>. That is in Git, so <code>store restore</code> doesn't undo it. Use them only once every binary reading the graph runs 0.7.7.</li>
+      <li><strong>Refresh <code>mdkg-workflow</code> where it's installed.</strong> <code>mdkg skills add mdkg-workflow --replace</code> updates the bundled skill to 0.7.7. It replaces your project's additions to <code>.mdkg/skills/mdkg-workflow/SKILL.md</code>, so re-apply them afterward. Then run <code>mdkg install</code> to refresh mirrors and projections.</li>
+      <li><strong>Coming from 0.7.5.</strong> PyPI went from 0.7.5 to 0.7.7, with no 0.7.6 build. 0.7.7 upgrades a 0.7.5 store (schema 7) to schema 9 in one step, and names its copy <code>{storeCopyFrom075}</code>. The 0.7.6 changes apply to you too, the <code>mdkg-sync</code> default for new graphs and EARS sections on active task nodes among them: read <a href="/announcements/0-7-6/">the 0.7.6 notes</a> first.</li>
+    </ul>
+
+    <h2>What's new</h2>
+    <ul>
+      <li><strong>Graph branch migration.</strong> <code>mdkg graph migrate-ref</code> moves a graph from <code>refs/heads/mdkg-graph</code> to <code>refs/heads/mdkg-sync</code>, in ref mode and checkout mode, and never changes a remote. <code>--dry-run</code> shows the plan without changing anything. It journals each step, so a run that stops partway is finished by running it again, and graph commands refuse with <code>graph.migrating_ref</code> until then. When <code>mdkg.graph.remote</code> is set without <code>mdkg.graph.remoteRef</code>, it pins <code>mdkg.graph.remoteRef</code> to the old branch, so pushes keep their remote target. In another clone, <code>mdkg install --setup</code> then adopts the local <code>mdkg-sync</code> beside a leftover remote <code>mdkg-graph</code>.</li>
+      <li><strong>Scoped session context.</strong> <code>mdkg context pin</code> takes <code>--scope</code> (<code>global</code>, the default, <code>orchestrator</code>, <code>repo:&lt;name&gt;</code>, <code>tag:&lt;tag&gt;</code> or <code>task:&lt;id&gt;</code>) and <code>--priority safety|normal</code>; safety pins need a person's ruling and render first. <code>AGENTS.md</code> keeps only global pins, and scoped pins render into generated <code>.mdkg/context/*.md</code> files with an <code>index.md</code>. A node-seeded <code>pack</code> carries the pins in force for its seed node. The new <code>agents_md_max_bytes</code> (default 20480) bounds the whole <code>AGENTS.md</code>, and <code>warn_bytes</code> warns before it. <code>mdkg context prune</code> removes expired, superseded and missing pins, and keeps a person's pins unless their coordinator gives their ruling.</li>
+      <li><strong>Durable boot dispositions.</strong> <code>mdkg session boot --dispositions-file</code> records a <code>hold</code> or <code>resume</code> disposition for the managed sessions it lists, in the same transaction that settles them, so a crash between the boot and the caller's follow-up never loses a session's resume eligibility. <code>session list --boot-dispositions</code> and <code>session show</code> read them, and <code>mdkg session clear-boot-disposition</code> clears one. A boot without dispositions behaves and answers exactly as before.</li>
+      <li><strong>Earliest-due queue query.</strong> <code>mdkg queue due</code> returns the earliest-due claimable item, filtered by up to 64 handlers and a deadline window, in one indexed statement. It never takes the writer lock or creates or upgrades a store. <code>mdkg serve</code> adds <code>GET /v1/queue:due</code>.</li>
+      <li><strong>Per-finding fix scope.</strong> <code>mdkg entry fix --path</code> declares the paths that fix a finding, and a verifier confirms the paths to watch with <code>--confirm-fix-path</code>. An edit outside a confirmed scope no longer flags the verified finding; findings without a confirmation keep watching every path their fix commits changed.</li>
+      <li><strong>Hardening and fixes.</strong> Acknowledging mail its sender superseded reports it as <code>skipped</code>. Linux wheels built in containers record their commit for <code>--version</code> instead of <code>commit unknown</code>. Graph commits made in process (<code>context pin</code>, <code>unpin</code>, <code>prune</code> and <code>render</code>, and <code>config set</code>'s projection) read your Git identity from your Git config files, as <code>git</code> does. And a fresh <code>mdkg migrate</code> from 0.6 places archive nodes where <code>mdkg show</code> finds them, rewrites workflow ids and resolves qualified handles; graphs 0.7.6 already migrated aren't rewritten.</li>
+    </ul>
+
+    <h2>Install or upgrade</h2>
+    <p>These commands install mdkg on a machine that doesn't have it. On a machine with 0.7.6, update mdkg through the channel you installed it with, upgrading a service before the CLI binaries that share its store. Then check that <code>mdkg --version</code> prints 0.7.7 before the steps under "After upgrading": a 0.7.6 binary would refresh the skill and projections as 0.7.6.</p>
+    <ul class="installs">
+      {installs.map((item) => (
+        <li>
+          <span class="install-label">{item.label}</span>
+          <CommandLine command={item.command} label={item.label} />
+        </li>
+      ))}
+    </ul>
+    <h3>After upgrading</h3>
+    <ul class="installs">
+      {afterUpgrade.map((item) => (
+        <li>
+          <span class="install-label">{item.label}</span>
+          <CommandLine command={item.command} label={item.command} />
+        </li>
+      ))}
+    </ul>
+    <p class="meta">Full notes: <a href={releaseNotes}>the v0.7.7 release</a> and the <a href={links.docsChangelog}>changelog</a>. Upgrade steps: <a href={`${links.docsStatus}#upgrading-from-076`}>Release status</a>. The previous release: <a href="/announcements/0-7-6/">mdkg 0.7.6</a>. Source: <a href={links.github}>{links.github.replace("https://", "")}</a></p>
+  </article>
+</BaseLayout>
+
+<style>
+  .installs {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .install-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  .post {
+    max-width: 760px;
+    padding: 48px 0 64px;
+  }
+
+  .post > * + * {
+    margin-top: 20px;
+  }
+
+  .post h1 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+
+  .post h2 {
+    margin-top: 40px;
+    font-size: 1.4rem;
+  }
+
+  .meta {
+    color: var(--text-3);
+    font-size: 0.92rem;
+  }
+
+  .intro,
+  ul,
+  ol {
+    color: var(--text-2);
+  }
+
+  ul {
+    display: grid;
+    gap: 12px;
+    padding-left: 20px;
+  }
+
+  ol {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+    padding-left: 20px;
+  }
+</style>

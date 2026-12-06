@@ -15,14 +15,27 @@ a clone of mdkg-dev/mdkg), or the GitHub Release v0.7.6 notes. The 0.7.5 rows we
 0.7.6 README.md and docs/install.md differ from 0.7.5 only where a 0.7.6 row
 below says so.
 
+Claims added or changed for 0.7.7 trace to the public v0.7.7 tag,
+v0.7.7 (9138947fbcda) (version 0.7.7 in Cargo.toml:8). Their evidence is
+CHANGELOG.md's "## 0.7.7" section (CHANGELOG.md:3-190), the docs it names,
+or a scratch run of the published binaries (the v0.7.5 and v0.7.7
+`aarch64-apple-darwin` release archives, sha256 checked against each
+release's `sha256.sum`; `mdkg --version` 0.7.5 e02915a4 and 0.7.7
+9138947f) on 2026-12-06. The 0.7.7 README.md differs from 0.7.6 only in
+its graph-ref paragraph (README.md:87-100: `graph migrate-ref` and the
+new adoption order), which no home-page claim rests on, so the README rows
+above are unchanged; at 0.7.7 the Antigravity lines are README.md:109-111
+(prose), 118 (install line) and 121-125 (MCP actor), the same text.
+docs/install.md is unchanged.
+
 Rules:
 
 - Verify a claim against the source, never from memory. No page states a
   patch version as "latest": the registries are the source for that.
 - A sentence with no evidence doesn't ship. Re-check this ledger against
   the released tree before publishing: line numbers move.
-- `RELEASE_NOTES.md` is internal: the public repository has none at v0.7.5
-  or v0.7.6. Nothing on the site rests on it.
+- `RELEASE_NOTES.md` is internal: the public repository has none at v0.7.5,
+  v0.7.6 or v0.7.7. Nothing on the site rests on it.
 
 Line numbers in the Where column date from 2026-11-27 and have moved
 since; the section names are the stable reference.
@@ -170,9 +183,11 @@ GitHub Release.
 
 ## 0.7.6 announcement
 
-`/announcements/0-7-6/`. Indexable, linked from the footer (before the
-0.7.5 link) and listed in the sitemap, `llms.txt` and `llms-full.txt`. The
-0.7.5 announcement stays, and links forward to it. Evidence is CHANGELOG.md's
+`/announcements/0-7-6/`. Indexable, linked from the footer (after the
+0.7.7 link, before the 0.7.5 one) and listed in the sitemap, `llms.txt`
+and `llms-full.txt`. The 0.7.5 announcement stays and links forward to
+it, and this page links forward to the 0.7.7 announcement in its date
+line. Evidence is CHANGELOG.md's
 "## 0.7.6" section at v0.7.6 (506c68f00fdf)
 (CHANGELOG.md:3-104). The
 contributor tool `mdkg-xtask fast-check` is left out: the site doesn't
@@ -199,9 +214,46 @@ cover contributor tooling.
 | After upgrading: `mdkg --version` (must print 0.7.6 before going on), `mdkg skills add mdkg-workflow --replace`, `mdkg install`, `mdkg doctor` (shows `schema 8+msg5`) | CHANGELOG.md:25, 43-48; docs/releasing.md:411-412, 424-425 (each channel "must print the new version") | ok (review F1: the version check gates the refresh) |
 | The install commands are for a machine without mdkg; on a machine with 0.7.5, update through the channel it was installed with, replace every binary sharing the store, and check `mdkg --version` prints 0.7.6 first, since a 0.7.5 binary would refresh as 0.7.5 | docs/releasing.md:411-420 (the five commands, "on a clean machine or container"); CHANGELOG.md:27-28 (replace all binaries sharing a store) | ok (review F1). The 0.7.6 sources give no per-channel upgrade command, so the page names none |
 | Install: `brew install mdkg-dev/tap/mdkg`, `npm install --global mdkg`, `pipx install mdkg`, `cargo install mdkg --locked`, the v0.7.6 shell installer (`releases/download/v0.7.6/mdkg-installer.sh`) | docs/install.md:7-14 (0.7.6, commands unchanged from 0.7.5); the v0.7.6 path follows the v0.7.5 release's layout; checked 2026-12-04T02:14Z: npm `mdkg` latest 0.7.6, crates.io `mdkg` max_version 0.7.6, the v0.7.6 GitHub Release and its `mdkg-installer.sh` return 200 | ok, except PyPI (next row) |
-| PyPI lags (temporary): the 0.7.6 page's PyPI line says "PyPI still serves 0.7.5; 0.7.6 follows in a patch release. Use another channel to upgrade now."; the install picker's PyPI note and the `llms-full.txt` PyPI line say "PyPI is still on 0.7.5; 0.7.6 follows in a patch release." | S:pypiLag (one constant), rendered in S:installChannels (PyPI note, I via InstallPicker), S:otherInstalls (F Install) and the 0.7.6 announcement's `installs` | PyPI JSON API checked 2026-12-04T02:14Z: latest 0.7.5 | temporary. Names no cause and no date. Remove when PyPI serves 0.7.6: set `pypiLag` to null in src/data/site.mjs and delete this row |
-| Released 2026-12-03 (the page's one `date` constant, used for the visible date and `article:published_time`) | not yet: the date the 0.7.6 source was cut | set at publish (review F8, deferred): change the constant to the v0.7.6 GitHub Release date |
-| Full notes at the v0.7.6 GitHub Release | not yet published | to check before publishing |
+| The PyPI line: "PyPI has no 0.7.6 build: it went from 0.7.5 to 0.7.7." | PyPI JSON API checked 2026-12-06T20:17Z: releases 0.7.4, 0.7.5, 0.7.7 and no 0.7.6; `info.version` 0.7.7 | ok (0.7.7). Replaces the temporary "PyPI still serves 0.7.5" note: `pypiLag` is gone from src/data/site.mjs, and with it the install picker's and `llms-full.txt`'s PyPI lag note |
+| Released 2026-12-04 (the page's one `date` constant, used for the visible date and `article:published_time`) | the v0.7.6 GitHub Release, `published_at` 2026-12-04T01:46:20Z (UTC, as for 0.7.5) | ok (review F8, done at 0.7.7). Was 2026-12-03, the date the source was cut |
+| Full notes at the v0.7.6 GitHub Release | the v0.7.6 GitHub Release (published, 19 assets) | ok |
+| A newer release: mdkg 0.7.7 (date line) | the 0.7.7 announcement below | ok (0.7.7) |
+
+## 0.7.7 announcement
+
+`/announcements/0-7-7/`. Indexable, linked from the footer (first) and
+listed in the sitemap, `llms.txt` and `llms-full.txt`; it links back to
+the 0.7.6 announcement, which links forward to it. Evidence is
+CHANGELOG.md's "## 0.7.7" section at v0.7.7 (9138947fbcda)
+(CHANGELOG.md:3-190; the GitHub Release v0.7.7 notes are the same text),
+or the scratch runs named at the top. The internal store-level reasons
+(the old `entry repoint` on narrowed findings) and the serve route
+`POST /v1/sessions/{session}:clear_boot_disposition` are left out as
+detail for the docs.
+
+| Claim | Evidence | Status |
+|---|---|---|
+| Version 0.7.7 | CHANGELOG.md:3; Cargo.toml:8; `mdkg --version` of the published archive (0.7.7, commit 9138947f) | ok |
+| Released 2026-12-06 (the page's one `date` constant) | the v0.7.7 GitHub Release, `published_at` 2026-12-06T17:56:00Z (UTC) | ok |
+| Every channel serves it, PyPI included (intro) | checked 2026-12-06T20:17Z: PyPI JSON API `info.version` 0.7.7; npm `mdkg` latest 0.7.7; crates.io `mdkg` and `mdkg-api` max_stable_version 0.7.7; the Homebrew tap formula `version "0.7.7"`; the v0.7.7 GitHub Release (19 assets) and its `mdkg-installer.sh` resolve | ok. States no "latest" |
+| Store schema 8 to 9; the upgrade only adds: the `session_boot_dispositions` table and, where the store has a work queue, two earliest-due indexes; nothing held changes; mail tables stay at 5, `doctor` shows `schema 9+msg5`; the first writable open that can upgrade it saves `coord.sqlite.pre-8+msg5-to-9+msg5.sqlite` first (numbered if taken); earlier builds refuse a schema 9 store | CHANGELOG.md:7-17 | ok. "additive and forward-only" given as "only adds" |
+| Upgrade every binary that shares a store, services first: a 0.7.6 process, a service linking `mdkg-api` included, refuses the upgraded store; upgrade and restart the service with its store upgrade enabled, check `doctor` shows `schema 9+msg5` per shared store, then the CLI binaries one machine at a time; until then keep 0.7.7 CLI binaries off it or set `MDKG_REFUSE_STORE_UPGRADE` | CHANGELOG.md:39-47 | ok |
+| Going back: unpin the new context pins or remove the keys first; stop every process using the store; with 0.7.7 `store snapshots`, then `store restore <copy>`, which drops writes made after the upgrade; switch every binary back to 0.7.6 before reopening | CHANGELOG.md:48-52, 58-61 | ok. Scratch, published 0.7.7 then 0.7.5: `store restore` of the pre-upgrade copy exits 0 (`coord.store_restored`), and 0.7.5 then reads the store (`status`, `doctor` schema 7+msg5) |
+| `MDKG_REFUSE_STORE_UPGRADE` set to anything but empty or `0`: writable commands refuse an older store with `store.upgrade_refused`, even with `--allow-store-upgrade`, and leave its bytes unchanged; plain reads (`list`, `status`, `msg inbox --no-mark` among them) never upgrade a store and refuse an older one untouched (`coord.store_failed`); `doctor` inspects it and exits 0; it doesn't bind an application linking `mdkg-api` in process, which upgrades only when opened with `OpenOptions::allow_store_upgrade(true)`; a restart on 0.7.7 doesn't by itself show the upgrade | CHANGELOG.md:18-38 | ok. Scratch, published 0.7.7 on a 0.7.5 store: `--allow-store-upgrade renew` with the variable set refuses `store.upgrade_refused` and writes no copy; `status` and `list` exit 4 `coord.store_failed` with or without the variable; `doctor` warns "older than this build" and exits 0. "never upgrade a store" generalizes "never create a store" to the run: a read refuses an older store whether or not the variable is set |
+| 0.7.6 can't read the new context keys: a pin's `scopes` or `priority`, or `agents_md_max_bytes`, `warn_bytes` or `repo` in `context.session`, make 0.7.6's `context` commands fail with `config.invalid`; it's in Git, so `store restore` doesn't undo it; use them once every binary runs 0.7.7 | CHANGELOG.md:53-61 | ok, a subset (the `handover` and `doctor` effects left to the docs) |
+| `mdkg skills add mdkg-workflow --replace` updates the bundled skill to 0.7.7 and replaces project additions in `.mdkg/skills/mdkg-workflow/SKILL.md` (re-apply them); then `mdkg install` | CHANGELOG.md:62-66 | ok |
+| Coming from 0.7.5: PyPI went from 0.7.5 to 0.7.7 with no 0.7.6 build; 0.7.7 upgrades a 0.7.5 store (schema 7) to 9 in one step, copy `coord.sqlite.pre-7+msg5-to-9+msg5.sqlite`; the 0.7.6 changes (the `mdkg-sync` default, EARS sections on active task nodes) apply too | PyPI JSON API (above); crates/mdkg-coord-sqlite/src/store.rs:101 (`UPGRADES_FROM` 1 to 8), :1386-1399 (the copy's name); v0.7.6 (506c68f00fdf):CHANGELOG.md:7-15, 33-42 | ok. Scratch: a store 0.7.5 made (`doctor` schema 7+msg5) upgraded by one 0.7.7 writable command to `schema 9+msg5`, copy `coord.sqlite.pre-7+msg5-to-9+msg5.sqlite`, and 0.7.5 then refuses it (`coord.store_failed`: unsupported schema 9) |
+| Graph branch migration: `mdkg graph migrate-ref` moves a graph from `refs/heads/mdkg-graph` to `refs/heads/mdkg-sync`, in ref mode and checkout mode, and never changes a remote; `--dry-run` shows the plan without changing anything; it journals each step, a rerun finishes a stopped run, graph commands refuse with `graph.migrating_ref` until then; it pins `mdkg.graph.remoteRef` to the old branch when `mdkg.graph.remote` is set without one; `install --setup` in another clone adopts a local `mdkg-sync` beside a leftover remote `mdkg-graph` | CHANGELOG.md:70-93; docs/git-graph.md:315-344 ("Moving a graph to `mdkg-sync`") | ok |
+| Scoped session context: `context pin --scope` (`global` default, `orchestrator`, `repo:<name>`, `tag:<tag>`, `task:<id>`) and `--priority safety\|normal`; safety pins need a person's ruling and render first; AGENTS.md keeps only global pins, scoped pins render into generated `.mdkg/context/*.md` with an `index.md`; a node-seeded `pack` carries the pins in force for its seed node; `agents_md_max_bytes` (default 20480) bounds the whole AGENTS.md, `warn_bytes` warns before it; `context prune` removes expired, superseded and missing pins and keeps a person's pins unless their coordinator gives their ruling | CHANGELOG.md:94-112; `mdkg context pin --help` (0.7.7: `--scope`, `--priority`) | ok. "needs human ruling authority" given as "need a person's ruling" |
+| Durable boot dispositions: `session boot --dispositions-file` records `hold` or `resume` for the managed sessions it lists in the transaction that settles them, so a crash between boot and follow-up never loses resume eligibility; `session list --boot-dispositions` and `session show` read them; `session clear-boot-disposition` clears one; a boot without dispositions behaves as before | CHANGELOG.md:113-124 | ok |
+| Earliest-due queue query: `mdkg queue due` returns the earliest-due claimable item, filtered by up to 64 handlers and a deadline window, in one indexed statement; never takes the writer lock or creates or upgrades a store; `serve` adds `GET /v1/queue:due` | CHANGELOG.md:125-131 | ok |
+| Per-finding fix scope: `entry fix --path` declares the paths that fix a finding; a verifier confirms them with `--confirm-fix-path`; an edit outside a confirmed scope no longer flags the verified finding; unconfirmed findings keep watching every path their fix commits changed | CHANGELOG.md:132-145 | ok, a subset (the `needs_reverify` case left to the docs) |
+| Hardening: superseded-mail acks reported as `skipped`; Linux wheels built in containers record their commit for `--version` instead of `commit unknown`; in-process graph commits (`context pin`, `unpin`, `prune`, `render`, `config set`'s projection) read the Git identity from your Git config files, as `git` does; a fresh `migrate` from 0.6 places archive nodes where `show` finds them, rewrites workflow ids, resolves qualified handles, and graphs 0.7.6 migrated aren't rewritten | CHANGELOG.md:148-153, 154-160, 161-174, 175-190 | ok, a subset |
+| After upgrading: `mdkg --version` (must print 0.7.7 before going on), `mdkg skills add mdkg-workflow --replace`, `mdkg install` (`--mcp-actor <name>` if needed), `mdkg doctor` (shows `schema 9+msg5`) | CHANGELOG.md:13-14, 62-66; v0.7.6 (506c68f00fdf):CHANGELOG.md:72-75 (`--mcp-actor`) | ok |
+| The install commands are for a machine without mdkg; on a machine with 0.7.6, update through the channel it was installed with, a service before the CLI binaries sharing its store, and check `mdkg --version` prints 0.7.7 first | CHANGELOG.md:39-47; as the 0.7.6 row above | ok |
+| Install: `brew install mdkg-dev/tap/mdkg`, `npm install --global mdkg`, `pipx install mdkg`, `cargo install mdkg --locked`, the v0.7.7 shell installer (`releases/download/v0.7.7/mdkg-installer.sh`) | docs/install.md:7-14 (0.7.7, unchanged); the v0.7.7 GitHub Release assets | ok: published on every channel (the "every channel" row) |
+| Upgrade steps on the docs' Release status page (`#upgrading-from-076`) | docs/HANDWRITTEN.md, start-here/release-status.md | ok |
+| Full notes at the v0.7.7 GitHub Release | the v0.7.7 GitHub Release (published 2026-12-06T17:56:00Z) | ok |
 
 ## Not verified
 
@@ -226,7 +278,7 @@ Do not publish copy that implies:
 - comprehensive secret scanning, DLP or policy enforcement
 - Windows support, person keys, or several machines sharing one ledger
 - a stable HTTP API or stable Rust crates
-- 0.7.5 or 0.7.6 is released, before it is
+- 0.7.5, 0.7.6 or 0.7.7 is released, before it is
 - one harness featured over the others: Claude Code, Codex, OpenCode and Antigravity are parallel rows
 - an Antigravity MCP or hooks install target (`mcp:agy`, `hooks:agy`), or Antigravity support beyond `AGENTS.md`, the shared `.agents/skills` mirror, and the CLI or a hand-registered `mdkg mcp` server
 - that `mdkg machine join` lets several machines share one store or ledger

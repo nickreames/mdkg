@@ -61,6 +61,8 @@ const FORBIDDEN = [
   { label: "Omni", pattern: /\bomni\b/i },
   { label: "ochatr", pattern: /ochatr/i },
   { label: "a private account name", pattern: /nickreames/i },
+  // PyPI serves 0.7.7: the temporary 0.7.6 lag note must not come back.
+  { label: "the stale PyPI lag note", pattern: /PyPI (is )?still (on|serves) 0\.7\.5/i },
 ];
 const DRAFT_BANNER = "Draft docs, not published.";
 

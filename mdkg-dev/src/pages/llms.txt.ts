@@ -41,6 +41,7 @@ export function GET() {
     `- [Upgrading from 0.6](${links.docsMigrate})`,
     `- [Command reference](${links.docsCommands})`,
     `- [Source](${links.github})`,
+    "- [mdkg 0.7.7 release notes](https://mdkg.dev/announcements/0-7-7/)",
     "- [mdkg 0.7.6 release notes](https://mdkg.dev/announcements/0-7-6/)",
     "- [mdkg 0.7.5 release notes](https://mdkg.dev/announcements/0-7-5/)",
     "- [Longer primer](https://mdkg.dev/llms-full.txt)",
