@@ -315,6 +315,22 @@ function assertAnnouncements(dist) {
       assert(copied.includes(expected), `${label} upgrade command "${expected}" needs a Copy button`);
     }
   }
+
+  // The current release's facts: a stale page fails here, not only a broken one.
+  const current = readText(path.join(dist, "announcements", "0-7-7", "index.html"));
+  const text = textOf(current).replace(/\s+/g, " ");
+  for (const expected of ["schema 9+msg5", "coord.sqlite.pre-8+msg5-to-9+msg5.sqlite", "a 0.7.6 doctor reports the store as newer than its build"]) {
+    assert(text.includes(expected), `announcement /announcements/0-7-7/ must say "${expected}"`);
+  }
+  const installer = "https://github.com/mdkg-dev/mdkg/releases/download/v0.7.7/mdkg-installer.sh";
+  assert(
+    assertCopyControls(current, "announcement /announcements/0-7-7/").some((line) => line.command.includes(installer)),
+    `announcement /announcements/0-7-7/ must pin the shell installer to ${installer}`,
+  );
+  assert(
+    current.includes('href="https://docs.mdkg.dev/start-here/release-status/#coming-from-075"'),
+    "announcement /announcements/0-7-7/ must link Coming from 0.7.5 to the docs' release-status#coming-from-075",
+  );
 }
 
 // The not-found page: never indexed, and it leads home and to the docs.

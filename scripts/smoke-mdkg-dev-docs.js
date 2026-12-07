@@ -179,6 +179,19 @@ function assertRedirects(config) {
   }
 }
 
+// The current release's facts on release-status: a stale page fails here,
+// not only a broken one.
+function assertReleaseStatus() {
+  const html = readText(routeFile("/start-here/release-status/"));
+  const text = html.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+  for (const expected of ["0.7.7 is the current release", "schema 9+msg5", "coord.sqlite.pre-7+msg5-to-9+msg5.sqlite"]) {
+    assert(text.includes(expected), `/start-here/release-status/ must say "${expected}"`);
+  }
+  for (const anchor of ["upgrading-from-076", "coming-from-075", "going-back-to-076", "known-issues-in-075"]) {
+    assert(html.includes(`id="${anchor}"`), `/start-here/release-status/ must keep the #${anchor} anchor`);
+  }
+}
+
 function assertContent() {
   for (const file of walkFiles(contentRoot)) {
     const text = readText(file);
@@ -220,6 +233,7 @@ async function main() {
   const pageCount = assertSidebar(config);
   assertRedirects(config);
   assertContent();
+  assertReleaseStatus();
   assertNoHighRiskMarkers([path.join(docsRoot, "src"), dist]);
   const links = run(NODE_CMD, [path.join(docsRoot, "scripts", "check-links.mjs"), dist]).stdout.split("\n").pop();
 

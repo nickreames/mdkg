@@ -115,17 +115,27 @@ follow [Going back to 0.7.4](#going-back-to-074). See the
 **A read fails with `coord.store_failed`: "the coordinator store needs
 an upgrade".** The store is older than this build, and a plain read such
 as `status` or `list` never upgrades it. A writable command does, copying
-it first, once every binary that shares the store is ready for the new
-schema; the hint names one. See [Upgrading from
-0.7.6](/start-here/release-status/#upgrading-from-076).
+it first, unless the store is managed or `MDKG_REFUSE_STORE_UPGRADE` is
+set (`store.upgrade_refused`, below). Run one once every binary that
+shares the store is ready for the new schema; the hint names one. See
+[Upgrading from 0.7.6](/start-here/release-status/#upgrading-from-076).
 
-**A command refuses with `store.upgrade_refused`.**
-`MDKG_REFUSE_STORE_UPGRADE` is set to something other than empty or `0`,
-so this process won't upgrade the older store, even with
-`--allow-store-upgrade`, and leaves it unchanged; `mdkg doctor` still
-inspects it. When every binary that shares the store is ready (services
-first), unset the variable and run a writable command, or let the service
-that manages the store upgrade it.
+**A command refuses with `store.upgrade_refused`.** The store is older
+than this build, and this process won't upgrade it; it leaves the store
+unchanged, and `mdkg doctor` still inspects it. The message names one of
+two causes:
+
+- **`MDKG_REFUSE_STORE_UPGRADE` is set** to something other than empty or
+  `0`, so the process refuses even with `--allow-store-upgrade`. When
+  every binary that shares the store is ready (services first), unset the
+  variable and run a writable command, or restart the service that
+  manages the store so its activation upgrades it.
+- **The store is marked
+  [`coordination.store.managed`](/reference/config-keys/#machine-local-settings)**
+  and the command ran without `--allow-store-upgrade`: its host owns its
+  upgrades. Restart the service that manages the store, or, once every
+  binary that shares it is ready, pass `--allow-store-upgrade` to upgrade
+  it yourself (mdkg copies it first).
 
 **0.7.6 fails `context` commands with `config.invalid`.** The committed
 `.mdkg/config.json` uses a 0.7.7 context key: a pin's `scopes` or

@@ -1,6 +1,6 @@
 ---
 title: Configuration keys
-description: The settings mdkg 0.7.5 reads, with where each lives, its default, the values it takes and the page that explains it, plus the external lease authority's file.
+description: The settings mdkg 0.7.7 reads, with where each lives, its default, the values it takes and the page that explains it, plus the external lease authority's file.
 ---
 
 mdkg reads settings from three places, merged in layers

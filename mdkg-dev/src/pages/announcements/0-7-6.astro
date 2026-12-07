@@ -71,6 +71,7 @@ const afterUpgrade = [
 
     <h2>Install or upgrade</h2>
     <p>These commands install mdkg on a machine that doesn't have it. On a machine with 0.7.5, update mdkg through the channel you installed it with, and replace every <code>mdkg</code> binary that shares the store. Then check that <code>mdkg --version</code> prints 0.7.6 before the steps under "After upgrading": a 0.7.5 binary would refresh the skill and projections as 0.7.5.</p>
+    <p>Homebrew, npm, PyPI and Cargo now install 0.7.7: to upgrade, follow <a href="/announcements/0-7-7/">the 0.7.7 notes</a>. Only the shell installer below is pinned to 0.7.6.</p>
     <ul class="installs">
       {installs.map((item) => (
         <li>

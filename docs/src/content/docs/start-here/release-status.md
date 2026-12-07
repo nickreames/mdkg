@@ -98,9 +98,11 @@ The [changelog](/project/changelog/#077) lists every change.
    including a long-running service that links `mdkg-api`, refuse a
    schema 9 store. Where a service and CLI binaries share a store, upgrade
    the service and restart it with its store upgrade enabled, check that
-   `mdkg doctor` shows `schema 9+msg5` for each shared store, then replace
-   the CLI binaries, one machine at a time. Until then, keep 0.7.7 CLI
-   binaries off that store, or set `MDKG_REFUSE_STORE_UPGRADE` for them.
+   `mdkg doctor` shows `schema 9+msg5` for each shared store (run it with
+   0.7.7: a 0.7.6 `doctor` reports the store as newer than its build),
+   then replace the CLI binaries, one machine at a time. Until then, keep
+   0.7.7 CLI binaries off that store, or set `MDKG_REFUSE_STORE_UPGRADE`
+   for them.
 2. **The upgrade only adds.** It adds the `session_boot_dispositions`
    table and, where the store has a work queue, two earliest-due indexes;
    nothing the store holds changes, and the mail tables stay at schema 5.
@@ -163,8 +165,10 @@ to you too: new graphs start on `mdkg-sync`, and active task nodes need
 EARS sections, with a committed baseline for the active tasks you already
 have. See
 [Upgrading from 0.7.5](/project/changelog/#upgrading-from-075) in the
-changelog. To go back, follow the steps below with 0.7.5 in place of
-0.7.6.
+changelog. To go back, follow [Going back to 0.7.6](#going-back-to-076)
+below with 0.7.5 in place of 0.7.6: with 0.7.7, restore
+`coord.sqlite.pre-7+msg5-to-9+msg5.sqlite`, the copy taken before the
+upgrade from 0.7.5, then switch every binary back to 0.7.5.
 
 ### Going back to 0.7.6
 
@@ -185,8 +189,8 @@ more than a store restore: see
 
 ## Known issues in 0.7.5
 
-These were found in 0.7.5, and neither the 0.7.6 nor the 0.7.7 changelog
-lists them as fixed.
+These were found in 0.7.5 and are still open in 0.7.7: neither the 0.7.6
+nor the 0.7.7 changelog lists them as fixed.
 
 - **MCP in an ordinary checkout needs an actor.** Start `mdkg mcp` with
   `--as <name>` (or set `MDKG_ACTOR`) for tools that need an actor, such
